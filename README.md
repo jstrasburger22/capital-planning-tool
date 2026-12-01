@@ -1,15 +1,15 @@
 # Capital Planning Advisor Tools — build of Dec 1, 2026
 
 ## Deploy
-Upload/commit **all 17 files** to the site root (same folder), replacing what's there:
+Upload/commit **all 19 files** to the site root (same folder), replacing what's there:
 
     index.html   main.css   ticker-scores.json
     00-api.js  10-core-questionnaire.js  20-portfolio-analyzer.js  30-accounts-deepdive.js
     40-stress-test.js  45-ticker-scores.js  50-single-stock-data.js  60-model-library.js
     65-firm-models-data.js  70-proposal-builder.js  74-market-assumptions.js  75-monte-carlo.js
-    80-client-profiles.js  85-ticker-review.js
+    80-client-profiles.js  85-ticker-review.js  88-fund-ideas-data.js  89-fund-ideas.js
 
-New in this update: 74-market-assumptions.js and 75-monte-carlo.js (both must be uploaded).
+New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
 ## What's new in this update (Dec 1, 2026)
@@ -25,6 +25,14 @@ Starting value fills in from the uploaded portfolio; withdrawal fills from the s
 **Market assumptions are in their own file: 74-market-assumptions.js.** Return, volatility and
 correlation for each asset class. Edit the numbers there (and the `reviewed` date) — nothing else
 needs to change. Defaults are conservative (e.g. US large cap 7%, core bonds 4.5%, cash 3%).
+
+**Fund Ideas (Portfolio Analyzer, advisor only).** A collapsed "💡 Fund Ideas" panel at the very
+bottom (under Score Check), never included in PDF/HTML exports. One click reviews each fund's expense
+ratio and suggests a lower-cost or stronger alternative in the same category — funds already used in
+the firm's models first, off-list only when nothing fits. Shows weighted cost now vs. with the ideas,
+estimated yearly savings, the risk score change, and a Copy button for Redtail notes.
+Expense ratios are estimates marked "Verify" unless you've added them to **88-fund-ideas-data.js**
+(confirmed ratios + the "high cost" limits by fund type).
 
 **Earlier Dec 1 changes:** Score Check moved to the bottom and kept collapsed; client-visible "AI"
 wording replaced ("estimated score", "automated analytical tools").

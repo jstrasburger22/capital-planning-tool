@@ -1006,7 +1006,8 @@ function renderPortfolio(data) {
     </div>
     <div class="disclaimer"><strong>Disclosure:</strong> This portfolio risk analysis is generated using automated analytical tools and is for informational and advisor discussion purposes only. It does not constitute a formal suitability determination, investment advice, or guarantee of future results. Risk scores are estimates based on general characteristics of identified holdings. Securities and advisory services offered through LPL Financial, Member FINRA/SIPC. Capital Planning Wealth Management and LPL Financial are separate entities.</div>
     <!-- Score Check — advisor-only, kept at the very bottom, collapsed, and left out of exports -->
-    <div id="az-score-check" class="pb-no-export" style="margin-top:28px"></div>`;
+    <div id="az-score-check" class="pb-no-export" style="margin-top:28px"></div>
+    <div id="az-fund-ideas" class="pb-no-export"></div>`;
 
   recalcPortfolio();
 }
@@ -1508,6 +1509,7 @@ function recalcPortfolio() {
   // ── Score Check panel ──
   const scEl = document.getElementById('az-score-check');
   if (scEl) scEl.innerHTML = buildScoreCheckHTML();
+  if (typeof buildFundIdeasHTML === 'function') { const fiEl = document.getElementById('az-fund-ideas'); if (fiEl) fiEl.innerHTML = buildFundIdeasHTML(); }
 
   // ── Year-over-year review panel (when a client profile is loaded) ──
   const rvEl = document.getElementById('az-review');

@@ -912,3 +912,30 @@ body{font-family:'Nunito Sans',sans-serif;background:var(--cream);color:var(--te
 .mc-disclosure{font-size:.6rem;line-height:1.5;color:var(--slate-lt);margin-top:12px;padding-top:10px;border-top:1px solid #eef1f5}
 .mc-empty{font-size:.76rem;color:var(--slate-lt);font-style:italic;padding:14px;text-align:center}
 @media (max-width:720px){.mc-grid{grid-template-columns:1fr}}
+
+/* ── Fund Ideas (advisor only, Analyzer) ── */
+.fi-card{margin-bottom:16px;padding:14px 18px}
+.fi-card summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none}
+.fi-title{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.fi-chip{font-size:.62rem;font-weight:700;padding:3px 10px;border-radius:20px;background:#f0f2f5;color:#4a5b70}
+.fi-chip.green{background:#e6f4ed;color:#1d7a50}
+.fi-hint{font-size:.62rem;color:var(--slate-lt)}
+.fi-msg{font-size:.74rem;color:var(--slate);line-height:1.6;margin-bottom:10px}
+.fi-err{color:#c0392b}
+.fi-btn{width:auto!important;padding:6px 14px!important}
+.fi-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.fi-sum div{background:#f6f8fb;border-radius:8px;padding:9px 12px}
+.fi-sum span{display:block;font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+.fi-sum strong{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--navy)}
+.fi-table{width:100%;border-collapse:collapse;font-size:.72rem}
+.fi-table th{text-align:left;font-size:.58rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--slate-lt);border-bottom:2px solid var(--navy);padding:6px}
+.fi-table td{padding:8px 6px;border-bottom:1px solid #eef1f5;vertical-align:top;color:var(--navy)}
+.fi-table tr.fi-high td:first-child{box-shadow:inset 3px 0 0 #d4820a}
+.fi-num{white-space:nowrap}
+.fi-nm{font-weight:700;margin-top:3px}
+.fi-sub{font-size:.64rem;color:var(--slate);margin-top:2px}
+.fi-tag{display:inline-block;font-size:.55rem;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:4px;vertical-align:middle}
+.fi-tag.ok{background:#e6f4ed;color:#1d7a50}.fi-tag.est{background:#f5eed8;color:#8a6d1f}
+.fi-tag.firm{background:#e8f0fa;color:#2563a8}.fi-tag.off{background:#f0f2f5;color:#4a5b70}
+.fi-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.fi-note{font-size:.6rem;color:var(--slate-lt);line-height:1.5;margin-top:10px}
