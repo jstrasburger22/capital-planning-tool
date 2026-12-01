@@ -298,6 +298,18 @@ Object.entries(LONG_TREASURY_IMPACTS).forEach(([k, v]) => {
   if (STRESS_SCENARIOS[k]) STRESS_SCENARIOS[k].impacts['Long-Term Treasuries'] = v;
 });
 
+// Crypto in bull scenarios: Bitcoin's real gains in some years (+5,500% in 2013,
+// +1,400% in 2017) would let even a small position dominate the result.
+// Cap at a realistic level and say so on screen and in the printout.
+const CRYPTO_BULL_CAP = 100;
+Object.values(STRESS_SCENARIOS).forEach(sc => {
+  const actual = sc.impacts['Crypto / Digital Assets'];
+  if (sc.bull && actual > CRYPTO_BULL_CAP) {
+    sc.impacts['Crypto / Digital Assets'] = CRYPTO_BULL_CAP;
+    sc.takeaway += ` (Note: crypto is capped at +${CRYPTO_BULL_CAP}% in this scenario — Bitcoin's actual gain was roughly +${actual.toLocaleString('en-US')}%, which isn't a realistic planning assumption.)`;
+  }
+});
+
 let _stActiveScenario = '2008';
 let _stCustomResult = null;
 

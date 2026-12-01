@@ -1,0 +1,6 @@
+{
+  "file": "ticker-scores.json",
+  "updated": "2026-11-25",
+  "note": "Firm-approved risk scores. Maintained from Advisor Tools \u2192 Ticker Review. These override the built-in table.",
+  "tickers": {}
+}

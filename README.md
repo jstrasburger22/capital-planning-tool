@@ -1,37 +1,39 @@
-# Capital Planning Advisor Tools — combined build (Nov 25, 2026)
+# Capital Planning Advisor Tools — build of Nov 25, 2026 (update 2)
 
 ## Deploy
-Upload/commit **all 11 files** to the site root, replacing what's there. They must sit side by side:
+Upload/commit **all 15 files** to the site root (same folder), replacing what's there:
 
-    index.html   main.css
+    index.html   main.css   ticker-scores.json
     00-api.js  10-core-questionnaire.js  20-portfolio-analyzer.js  30-accounts-deepdive.js
-    40-stress-test.js  50-single-stock-data.js  60-model-library.js  70-proposal-builder.js
-    80-client-profiles.js
+    40-stress-test.js  45-ticker-scores.js  50-single-stock-data.js  60-model-library.js
+    65-firm-models-data.js  70-proposal-builder.js  80-client-profiles.js  85-ticker-review.js
 
-Delete the old `80-clients-alignment.js` if it's there (it's no longer used).
+Four of these are new: 45-ticker-scores.js, 65-firm-models-data.js, 85-ticker-review.js, ticker-scores.json.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-After deploying, a quick check: the **Client profiles** button appears bottom-right, and the stress test has a **2009 Rebound** tab and a **Save as PDF / Print** button.
+## What's new in this update
+**Year-over-year review.** Load a client profile, click New Analysis, upload their current statement →
+a "Year-over-Year Review" panel shows risk score, value, allocation drift, new/sold positions and the
+biggest changes, with a Copy review summary button for Redtail. Saving on a new day keeps the previous
+snapshot (last 6) in the profile's history; pick any of them from the "Compare with" menu.
 
-## What's in this build
-Starts from the version that is live today, plus:
+**Ticker Review (Advisor Tools menu).** Tickers the AI had to estimate collect here. Approve (adjusting the
+score if needed) and it applies right away in your browser. Click **Download ticker-scores.json** and
+upload that file to GitHub, replacing the old one — every advisor gets the scores on the next deploy.
 
-**Scoring fixes (Nov 24)**
-- Verified ticker table always wins; Treasury/government bond funds scored by duration (TLT 35, not 5)
-- Fixed: money market AGPXX (74 → 5), insurance ETFs as annuities, CDs as structured notes, defensive stocks below SPY
-- Debit balances now raise the account score (leverage-aware); stress test treats debits correctly
-- Score Check panel + source tags; AI estimates flagged for review
+**Newer AI model with automatic fallback.** Uses claude-sonnet-5-5; if your proxy rejects it, the tool
+switches to claude-sonnet-4-6 for the session on its own. Setting is at the top of 00-api.js.
+(If the Cloudflare Worker forces a specific model, change it there too.)
 
-**Merged from the multi-file draft (Nov 25)**
-- Client profiles: save / load / back up a household (portfolio, score edits, cash, tolerance, distributions). Stored in this browser only for now.
-- Reworded questionnaire (COVID-crash question, new weights) on the full-range 1–100 scale; contradiction flags; scoring method recorded in the compliance text
-- Questionnaire result flows into the Analyzer's Risk Alignment card and is saved with the profile
-- Stress test: 2009 Rebound scenario added (Stagflation kept), Save as PDF / Print
-- Better client-name detection ("Joint", "Trust", "IRA" are no longer read as names)
+**Stress test crypto cap.** Bull scenarios cap crypto at +100% (2013 was really ~+5,500%), with a note
+on screen and in the PDF.
 
-**New**
-- Real fund categories instead of "Multiple" from LPL exports (e.g. "Mid Cap ETF", "Multi-Sector Bond Fund")
-- Proposal Builder: one click to use the portfolio already in the Analyzer
-- Removed a stray copy of two pop-up windows that was being written into every analyzer export
+**Data in their own files.** Ticker scores: 45-ticker-scores.js (+ ticker-scores.json for approvals).
+Firm models: 65-firm-models-data.js — to refresh model holdings/scores, replace only that file.
 
-To return to the original questionnaire scale, set `QUIZ_FULL_RANGE = false` in `10-core-questionnaire.js`.
+## Earlier in this build
+Scoring engine v2 (Treasury funds by duration, verified table first, debit leverage, Score Check),
+client profiles, reworded questionnaire on the full-range scale, 2009 Rebound + Stagflation, stress
+test PDF, real fund categories instead of "Multiple", Proposal Builder "use Analyzer portfolio".
+
+To return to the original questionnaire scale, set `QUIZ_FULL_RANGE = false` in 10-core-questionnaire.js.

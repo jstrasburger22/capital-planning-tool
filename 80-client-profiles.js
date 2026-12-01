@@ -90,6 +90,7 @@ function cpGatherState() {
   return {
     portfolio: portfolio,
     tolerance: _clientTolerance,
+    summary: portfolio ? summarizePortfolio(portfolio.accounts) : null,
     dist: {
       amt:  (typeof _stDistAmount !== 'undefined') ? _stDistAmount : '',
       freq: (typeof _stDistFreq   !== 'undefined') ? _stDistFreq   : 'monthly'
@@ -104,8 +105,21 @@ function cpSaveFromModal() {
   const store = cpReadStore();
   let id = _cpActiveId;
   if (!id || !store.clients[id]) { id = 'c' + Date.now(); _cpActiveId = id; }
-  store.clients[id] = { id: id, name: name, updated: Date.now(), data: cpGatherState() };
-  if (cpWriteStore(store)) { cpUpdateBar(); cpRenderModal('✓ Saved ' + name); }
+  // Keep the previous snapshot in history when saving on a different day
+  const prev = store.clients[id];
+  let history = (prev && prev.history) || [];
+  let kept = false;
+  if (prev && prev.data && prev.data.portfolio && new Date(prev.updated).toDateString() !== new Date().toDateString()) {
+    history = [{ date: prev.updated, data: prev.data }].concat(history).slice(0, CP_HISTORY_MAX);
+    kept = true;
+  }
+  store.clients[id] = { id: id, name: name, updated: Date.now(), data: cpGatherState(), history: history };
+  if (cpWriteStore(store)) {
+    _cpSetBaselines(store.clients[id]);
+    cpUpdateBar();
+    cpRenderModal('✓ Saved ' + name + (kept ? ' — the previous review was kept in its history' : ''));
+    const rv = document.getElementById('az-review'); if (rv) rv.innerHTML = buildReviewHTML();
+  }
 }
 
 function cpAutoSaveTolerance() {
@@ -125,6 +139,7 @@ function cpLoadClient(id) {
   const c = store.clients[id];
   if (!c) return;
   _cpActiveId = id;
+  _cpSetBaselines(c);
   const d = c.data || {};
   _clientTolerance = d.tolerance || null;
   if (typeof _stDistAmount !== 'undefined') _stDistAmount = (d.dist && d.dist.amt) || '';
@@ -159,7 +174,7 @@ function cpDeleteClient(id) {
   if (!c) return;
   if (!confirm('Delete "' + c.name + '"? This cannot be undone.')) return;
   delete store.clients[id];
-  if (_cpActiveId === id) _cpActiveId = null;
+  if (_cpActiveId === id) { _cpActiveId = null; _cpSetBaselines(null); }
   cpWriteStore(store);
   cpUpdateBar();
   cpRenderModal();
@@ -167,6 +182,7 @@ function cpDeleteClient(id) {
 
 function cpNewClient() {
   _cpActiveId = null;
+  _cpSetBaselines(null);
   cpUpdateBar();
   cpRenderModal();
   const input = document.getElementById('cp-name-input');
@@ -228,6 +244,7 @@ function cpRenderModal(notice) {
     if (d.portfolio) bits.push('portfolio ✓');
     if (d.tolerance) bits.push('tolerance ' + d.tolerance.household + (d.tolerance.source === 'manual' ? ' (manual)' : ''));
     if (d.dist && d.dist.amt) bits.push('distributions ✓');
+    if (c.history && c.history.length) bits.push(c.history.length + ' past review' + (c.history.length === 1 ? '' : 's'));
     const when = c.updated ? new Date(c.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
     return `<div class="cp-client-item">
       <div class="cp-ci-meta">
@@ -256,3 +273,161 @@ function cpRenderModal(notice) {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cpUpdateBar);
 else cpUpdateBar();
+
+
+// ══════════════════════════════════════════════════════════════════════
+// YEAR-OVER-YEAR REVIEW
+// Load a client profile, then upload their current statement: the Analyzer shows
+// what changed since the saved review (score, value, allocation, holdings).
+// Each save on a new day keeps the previous snapshot in the profile's history.
+// ══════════════════════════════════════════════════════════════════════
+const CP_HISTORY_MAX = 6;
+let _reviewBaselines = [];      // [{ label, date, data }]
+let _reviewSel = -1;            // selected baseline index (-1 = auto)
+let _reviewClientName = '';
+
+// Same math as the Analyzer banner (leverage-aware, honours account overrides)
+function summarizePortfolio(accounts) {
+  const B = { 'Equities':0, 'Fixed Income':0, 'Cash':0, 'Alternatives':0, 'Annuities':0, 'Structured Notes':0 };
+  const holdings = {};
+  let wsum = 0, wt = 0, total = 0;
+  (accounts || []).forEach(a => {
+    const hs = a.holdings || [];
+    const cash = parseFloat(a.cash_added) || 0;
+    const hasMV = hs.some(h => (parseFloat(h.market_value) || 0) > 0);
+    let inv = 0, ws = 0;
+    hs.forEach(h => {
+      const mv = hasMV ? (parseFloat(h.market_value) || 0) : (parseFloat(h.allocation_pct) || 0);
+      const sc = parseFloat(h.risk_score) || 50;
+      inv += mv; ws += mv * sc;
+      const b = assetBucket(h);
+      if (b !== 'Debit') B[b] = (B[b] || 0) + mv;
+      const k = (h.ticker || '').toUpperCase().trim() || (h.name || '').toLowerCase().trim();
+      if (k) { const e = holdings[k] || (holdings[k] = { ticker: h.ticker || '', name: h.name || '', mv: 0 }); e.mv += mv; }
+    });
+    if (cash > 0) { B['Cash'] += cash; holdings['CASH'] = holdings['CASH'] || { ticker: 'CASH', name: 'Cash', mv: 0 }; holdings['CASH'].mv += cash; }
+    const net = inv + cash;
+    let raw;
+    if (cash >= 0)     raw = net > 0 ? (ws + cash * 5) / net : 50;
+    else if (net <= 0) raw = 99;
+    else               raw = (inv > 0 ? ws / inv : 50) * (inv / net);
+    raw = Math.min(99, raw);
+    const sc = a._manualScoreOverride !== undefined ? a._manualScoreOverride : raw;
+    const w = Math.max(net, 0);
+    wsum += sc * w; wt += w; total += net;
+  });
+  const gross = Object.values(B).reduce((x, y) => x + y, 0);
+  const pct = {};
+  Object.keys(B).forEach(k => { pct[k] = gross > 0 ? B[k] / gross * 100 : 0; });
+  return { score: wt > 0 ? Math.min(99, Math.round(wsum / wt)) : 50, total, pct, holdings };
+}
+
+function _portfolioSignature(accounts) {
+  return (accounts || []).flatMap(a => (a.holdings || []).map(h => (h.ticker || h.name || '') + ':' + Math.round(parseFloat(h.market_value) || 0)))
+    .concat((accounts || []).map(a => 'cash:' + Math.round(parseFloat(a.cash_added) || 0))).sort().join('|');
+}
+
+function _cpSetBaselines(client) {
+  _reviewBaselines = []; _reviewSel = -1; _reviewClientName = client ? client.name : '';
+  if (!client) return;
+  const fmt = ms => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (client.data && client.data.portfolio) _reviewBaselines.push({ label: 'Last saved review · ' + fmt(client.updated), date: client.updated, data: client.data });
+  (client.history || []).forEach(hh => { if (hh.data && hh.data.portfolio) _reviewBaselines.push({ label: 'Review · ' + fmt(hh.date), date: hh.date, data: hh.data }); });
+}
+
+function cpSelectReviewBaseline(i) { _reviewSel = parseInt(i, 10); const el = document.getElementById('az-review'); if (el) el.innerHTML = buildReviewHTML(); }
+
+function _reviewPick() {
+  if (_reviewSel >= 0 && _reviewBaselines[_reviewSel]) return _reviewSel;
+  const sig = _portfolioSignature(_portfolioAccounts);
+  const i = _reviewBaselines.findIndex(b => _portfolioSignature(b.data.portfolio.accounts) !== sig);
+  return i >= 0 ? i : 0;
+}
+
+function _reviewData() {
+  if (!_cpActiveId || !_reviewBaselines.length || typeof _portfolioAccounts === 'undefined' || !_portfolioAccounts.length) return null;
+  const idx = _reviewPick();
+  const base = _reviewBaselines[idx];
+  const baseAccts = base.data.portfolio.accounts || [];
+  const same = _portfolioSignature(baseAccts) === _portfolioSignature(_portfolioAccounts);
+  const then = summarizePortfolio(baseAccts), now = summarizePortfolio(_portfolioAccounts);
+  const keys = new Set([...Object.keys(then.holdings), ...Object.keys(now.holdings)]);
+  const added = [], removed = [], moves = [];
+  keys.forEach(k => {
+    const a = then.holdings[k], b = now.holdings[k];
+    if (!a && b) added.push(b);
+    else if (a && !b) removed.push(a);
+    else if (a && b && Math.abs(b.mv - a.mv) >= 1) moves.push({ ticker: b.ticker, name: b.name, from: a.mv, to: b.mv, d: b.mv - a.mv });
+  });
+  added.sort((x, y) => y.mv - x.mv); removed.sort((x, y) => y.mv - x.mv);
+  moves.sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  const tolThen = base.data.tolerance ? base.data.tolerance.household : null;
+  const tolNow  = (typeof _clientTolerance !== 'undefined' && _clientTolerance) ? _clientTolerance.household : null;
+  return { idx, base, same, then, now, added, removed, moves: moves.slice(0, 6), tolThen, tolNow };
+}
+
+function buildReviewHTML() {
+  const R = _reviewData();
+  if (!R) return '';
+  const $ = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+  const sgn = (n, unit) => (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n).toFixed(unit === 'pts' ? 1 : 0).replace(/\.0$/, '') + (unit ? ' ' + unit : '');
+  const select = _reviewBaselines.length > 1
+    ? `<select class="rv-select" onchange="cpSelectReviewBaseline(this.value)">${_reviewBaselines.map((b, i) => `<option value="${i}"${i === R.idx ? ' selected' : ''}>${_cpEsc(b.label)}</option>`).join('')}</select>`
+    : `<span class="rv-base">${_cpEsc(R.base.label)}</span>`;
+  const head = `<div class="rv-head"><div class="rv-title">📅 Year-over-Year Review <span class="rv-client">${_cpEsc(_reviewClientName)}</span></div><div class="rv-cmp">Compare with: ${select}</div></div>`;
+
+  if (R.same) {
+    return `<div class="section-card rv-card">${head}
+      <div class="rv-hint">This is the portfolio saved in the profile. To see what changed, click <strong>New Analysis</strong> and upload the client's current statement — the comparison will appear here.${_reviewBaselines.length > 1 ? ' Or pick an older review above.' : ''}</div></div>`;
+  }
+  const dScore = R.now.score - R.then.score;
+  const dVal = R.now.total - R.then.total;
+  const dPct = R.then.total > 0 ? dVal / R.then.total * 100 : 0;
+  const scoreCol = dScore > 0 ? '#c2410c' : dScore < 0 ? '#2563a8' : '#6b7e96';
+  const allocRows = Object.keys(R.now.pct).filter(k => R.now.pct[k] > 0.05 || R.then.pct[k] > 0.05).map(k => {
+    const d = R.now.pct[k] - R.then.pct[k];
+    const col = Math.abs(d) < 1 ? '#6b7e96' : d > 0 ? '#1d7a50' : '#c0392b';
+    return `<tr><td>${k}</td><td>${R.then.pct[k].toFixed(1)}%</td><td>${R.now.pct[k].toFixed(1)}%</td><td style="color:${col};font-weight:700">${sgn(d, 'pts')}</td></tr>`;
+  }).join('');
+  const chips = (arr, cls) => arr.length ? arr.slice(0, 10).map(h => `<span class="rv-chip ${cls}"><strong>${_cpEsc(h.ticker || h.name)}</strong> ${$(h.mv)}</span>`).join('') + (arr.length > 10 ? `<span class="rv-none">+${arr.length - 10} more</span>` : '') : '<span class="rv-none">None</span>';
+  const moveRows = R.moves.length ? R.moves.map(m => `<tr><td><span class="ticker-badge">${_cpEsc(m.ticker || '—')}</span></td><td>${_cpEsc(m.name)}</td><td>${$(m.from)}</td><td>${$(m.to)}</td><td style="color:${m.d >= 0 ? '#1d7a50' : '#c0392b'};font-weight:700">${m.d >= 0 ? '+' : ''}${$(m.d)}</td></tr>`).join('') : '<tr><td colspan="5" class="rv-none">No changes in common holdings</td></tr>';
+
+  return `<div class="section-card rv-card">${head}
+    <div class="rv-grid">
+      <div class="rv-cell"><label>Risk Score</label><div class="rv-big">${R.then.score} → <span style="color:${riskColor(R.now.score)}">${R.now.score}</span></div><div class="rv-delta" style="color:${scoreCol}">${dScore === 0 ? 'unchanged' : sgn(dScore) + (dScore > 0 ? ' · more risk' : ' · less risk')}</div></div>
+      <div class="rv-cell"><label>Portfolio Value</label><div class="rv-big">${$(R.then.total)} → ${$(R.now.total)}</div><div class="rv-delta" style="color:${dVal >= 0 ? '#1d7a50' : '#c0392b'}">${dVal >= 0 ? '+' : ''}${$(dVal)} (${sgn(dPct)}%)</div><div class="rv-foot">includes deposits &amp; withdrawals</div></div>
+      <div class="rv-cell"><label>Client Tolerance</label><div class="rv-big">${R.tolThen != null ? R.tolThen : '—'} → ${R.tolNow != null ? R.tolNow : '—'}</div><div class="rv-delta">${R.tolNow != null ? (Math.abs(R.now.score - R.tolNow) <= 5 ? '✓ portfolio in line' : (R.now.score > R.tolNow ? (R.now.score - R.tolNow) + ' pts above tolerance' : (R.tolNow - R.now.score) + ' pts below tolerance')) : 'run the questionnaire to compare'}</div></div>
+    </div>
+    <div class="rv-two">
+      <div><div class="rv-sh">Allocation drift</div><table class="rv-table"><tr><th>Asset class</th><th>Then</th><th>Now</th><th>Change</th></tr>${allocRows}</table></div>
+      <div><div class="rv-sh">New positions</div><div class="rv-chips">${chips(R.added, 'add')}</div>
+           <div class="rv-sh" style="margin-top:12px">Sold / removed</div><div class="rv-chips">${chips(R.removed, 'rem')}</div></div>
+    </div>
+    <div class="rv-sh" style="margin-top:14px">Biggest changes in existing holdings</div>
+    <table class="rv-table"><tr><th>Ticker</th><th>Holding</th><th>Then</th><th>Now</th><th>Change</th></tr>${moveRows}</table>
+    <div class="rv-actions">
+      <button class="cp-btn primary" id="rv-copy-btn" onclick="cpCopyReview()">📋 Copy review summary</button>
+      <span>Paste into Redtail notes. Save the profile after the meeting to keep this year's snapshot — the earlier one stays in the history.</span>
+    </div>
+  </div>`;
+}
+
+function cpCopyReview() {
+  const R = _reviewData();
+  if (!R || R.same) return;
+  const $ = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const lines = [];
+  lines.push(`YEAR-OVER-YEAR REVIEW — ${_reviewClientName} (${today} vs ${R.base.label.replace(/^.*· /, '')})`);
+  lines.push(`Risk score: ${R.then.score} → ${R.now.score} (${R.now.score - R.then.score >= 0 ? '+' : ''}${R.now.score - R.then.score})` + (R.tolNow != null ? ` · client tolerance ${R.tolNow}` : ''));
+  const dVal = R.now.total - R.then.total;
+  lines.push(`Value: ${$(R.then.total)} → ${$(R.now.total)} (${dVal >= 0 ? '+' : ''}${$(dVal)}${R.then.total > 0 ? ', ' + (dVal / R.then.total * 100).toFixed(1) + '%' : ''}; includes deposits/withdrawals)`);
+  const drift = Object.keys(R.now.pct).filter(k => Math.abs(R.now.pct[k] - R.then.pct[k]) >= 1)
+    .map(k => `${k} ${R.then.pct[k].toFixed(0)}% → ${R.now.pct[k].toFixed(0)}%`);
+  lines.push('Allocation: ' + (drift.length ? drift.join('; ') : 'no meaningful drift (under 1 pt)'));
+  const list = arr => arr.slice(0, 8).map(h => `${h.ticker || h.name} (${$(h.mv)})`).join(', ') + (arr.length > 8 ? `, +${arr.length - 8} more` : '');
+  if (R.added.length)   lines.push('New: ' + list(R.added));
+  if (R.removed.length) lines.push('Sold/removed: ' + list(R.removed));
+  if (R.moves.length)   lines.push('Biggest changes: ' + R.moves.slice(0, 4).map(m => `${m.ticker || m.name} ${m.d >= 0 ? '+' : ''}${$(m.d)}`).join(', '));
+  doCopy(lines.join('\n'), 'rv-copy-btn');
+}

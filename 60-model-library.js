@@ -573,7 +573,7 @@ Return ONLY a JSON array (no markdown), one object per holding in order:
     btn.textContent = '↺ Re-Score';
   } catch(e) {
     document.getElementById('mdl-score-status').textContent = 'Error: ' + (e.message||'Try again');
-    btn.textContent = '🔍 Score Holdings with AI';
+    btn.textContent = '🔍 Score Holdings';
   }
   btn.disabled = false;
 }
@@ -1215,7 +1215,7 @@ Keep it concise and advisor-focused. Use specific numbers. Write in plain prose,
     const data = await resp.json();
     const text = (data.content||[]).map(b=>b.text||'').join('').trim();
     const paras = text.split(/\n\n+/).filter(p=>p.trim()).map(p=>`<p style="margin:0 0 10px">${p.trim()}</p>`).join('');
-    box.innerHTML = `<div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:10px">${ticker} · AI Research Summary</div>${paras}`;
+    box.innerHTML = `<div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:10px">${ticker} · Research Summary</div>${paras}`;
   } catch(e) {
     box.innerHTML = `<p style="color:var(--red)">Research error: ${e.message}</p>`;
   }
@@ -1429,7 +1429,7 @@ async function generateProposal(modelId, sleeveIdx) {
   </div>
   <div class="footer">
     This proposal is prepared by Capital Planning Wealth Management for informational purposes only. Past performance is not indicative of future results. 
-    Performance figures are AI-estimated and should be verified with actual custodian data before client presentation. 
+    Performance figures are estimates and should be verified with actual custodian data before client presentation. 
     Investment models are subject to change. Risk scores are based on the Nitrogen (Riskalyze) methodology.
   </div>
   </body></html>`;

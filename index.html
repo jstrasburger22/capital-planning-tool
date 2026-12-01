@@ -16,7 +16,7 @@
   <div id="apikey-box">
     <div class="ak-logo">Capital Planning Wealth Management</div>
     <h2>Enter Your API Key</h2>
-    <p>This tool uses the Anthropic API to power AI analysis. Your key is used only for this session and is never saved or transmitted anywhere else.</p>
+    <p>This tool uses the Anthropic API to power its analysis. Your key is used only for this session and is never saved or transmitted anywhere else.</p>
     <input id="apikey-input" type="password" placeholder="sk-ant-api03-..." autocomplete="off" onkeydown="if(event.key==='Enter')submitApiKey()" />
     <div id="apikey-error">Please enter a valid Anthropic API key (starts with sk-ant-)</div>
     <button id="apikey-btn" onclick="submitApiKey()">Continue →</button>
@@ -45,6 +45,7 @@
       <div class="adv-dropdown" id="adv-dropdown">
         <div class="adv-dd-item" onclick="showView('analyzer');closeAdvMenu()">📊 Portfolio Analyzer</div>
         <div class="adv-dd-item" onclick="showView('proposal');closeAdvMenu()">📋 Portfolio Proposal Builder</div>
+        <div class="adv-dd-item" onclick="openTickerReview();closeAdvMenu()">✅ Ticker Review <span id="tr-menu-badge" class="tr-badge" style="display:none"></span></div>
         <!-- Investment Model Library hidden — code preserved for future use
         <div class="adv-dd-item" onclick="showView('models');closeAdvMenu()">🏛️ Investment Model Library</div>
         -->
@@ -83,13 +84,13 @@
     <div class="tc-icon tc-icon-advisor">📊</div>
     <div class="tc-tag tc-tag-advisor">Advisor Tool</div>
     <div class="tc-title">Portfolio Risk Analyzer</div>
-    <div class="tc-desc">Upload a client's existing portfolio — screenshot, PDF, or spreadsheet — and get an AI-powered risk score for every holding, plus a full allocation breakdown and stress test.</div>
+    <div class="tc-desc">Upload a client's existing portfolio — screenshot, PDF, or spreadsheet — and get a risk score for every holding, plus a full allocation breakdown and stress test.</div>
     <div class="tc-features">
       <div class="tc-feat"><div class="tc-feat-dot"></div>Upload image, PDF, Excel, CSV, or Word doc</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Per-holding Nitrogen-style risk scores (0–100)</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Asset allocation donut chart &amp; category breakdown</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Stress test · 9 historical scenarios + income bridge</div>
-      <div class="tc-feat"><div class="tc-feat-dot"></div>AI-drafted client email · single ticker lookup</div>
+      <div class="tc-feat"><div class="tc-feat-dot"></div>Drafted client email · single ticker lookup</div>
     </div>
     <button class="tc-btn tc-btn-advisor">Open Analyzer →</button>
   </div>
@@ -111,13 +112,13 @@
     <div class="tc-icon" style="background:linear-gradient(135deg,#e8f4f0,#d0ece6)">🏛️</div>
     <div class="tc-tag" style="background:linear-gradient(135deg,#e8f4f0,#d0ece6);color:#1d7a50">Advisor Tool</div>
     <div class="tc-title">Investment Model Library</div>
-    <div class="tc-desc">View and manage all 15 Capital Planning house models — browse holdings by risk sleeve, track trade history, and generate AI-estimated performance for any model or sleeve combination.</div>
+    <div class="tc-desc">View and manage all 15 Capital Planning house models — browse holdings by risk sleeve, track trade history, and generate estimated performance for any model or sleeve combination.</div>
     <div class="tc-features">
       <div class="tc-feat"><div class="tc-feat-dot"></div>15 pre-loaded firm models with full holdings</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Risk sleeve selector per model · auto risk score, ER &amp; yield</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Complete trade event log (2023–present)</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Annual returns chart vs benchmark (where available)</div>
-      <div class="tc-feat"><div class="tc-feat-dot"></div>AI-generated YTD &amp; 1-year performance estimates</div>
+      <div class="tc-feat"><div class="tc-feat-dot"></div>YTD &amp; 1-year performance estimates</div>
     </div>
     <button class="tc-btn" style="background:var(--green);color:#fff">Open Model Library →</button>
   </div>
@@ -416,7 +417,7 @@
 <div class="wrap-lg">
   <div class="adv-badge">🔒 Advisor Tool · Confidential</div>
   <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--navy);margin-bottom:6px;">Portfolio Risk Analyzer</div>
-  <div style="font-size:.82rem;color:var(--slate);margin-bottom:24px;">Upload a client portfolio statement or search a single ticker to generate an AI-powered risk analysis. For advisor discussion purposes only.</div>
+  <div style="font-size:.82rem;color:var(--slate);margin-bottom:24px;">Upload a client portfolio statement or search a single ticker to generate a risk analysis. For advisor discussion purposes only.</div>
 
   <div class="mode-tabs">
     <div class="mode-tab active" id="tab-portfolio" onclick="switchMode('portfolio')">
@@ -434,7 +435,7 @@
     <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
       <div class="ua-icon">📁</div>
       <div class="ua-title">Upload a Portfolio Statement or Holdings File</div>
-      <div class="ua-sub">Drop a screenshot, PDF statement, spreadsheet, or eMoney Word export. The AI will extract each position and score the risk of every holding.</div>
+      <div class="ua-sub">Drop a screenshot, PDF statement, spreadsheet, or eMoney Word export. The tool reads each position and scores the risk of every holding.</div>
       <div class="ua-types"><span class="ua-type">📷 Screenshot / Image</span><span class="ua-type">📄 PDF Statement</span><span class="ua-type">📊 Excel / CSV</span><span class="ua-type">📝 Word / DOCX</span></div>
       <div class="ua-tip">💡 Tip: For best results upload just the <strong>holdings page</strong> — not the full statement. Large multi-page PDFs may be truncated and could produce incomplete results.</div>
       <div class="ua-file" id="ua-file-name"></div>
@@ -445,7 +446,7 @@
       <div id="cash-inputs-container"></div>
     </div>
     <div class="action-row">
-      <div class="action-hint">The AI identifies each holding, estimates its risk level (0–100), and calculates an overall portfolio risk score. Results are for advisory discussion purposes only.</div>
+      <div class="action-hint">The tool identifies each holding, scores its risk level (0–100), and calculates an overall portfolio risk score. Results are for advisory discussion purposes only.</div>
       <button class="btn-analyze" id="btn-analyze" onclick="analyzePortfolio()" disabled>Analyze Portfolio →</button>
       <button class="btn-ghost" style="margin-top:8px;width:100%;font-size:.75rem;opacity:.75" onclick="loadSamplePortfolio()">🧪 Load Sample Portfolio (Demo)</button>
     </div>
@@ -497,7 +498,7 @@
       <button class="aa-add-row-btn" onclick="addHoldingRow()">＋ Add Holding</button>
 
       <div style="margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <button class="aa-score-btn" id="aa-score-btn" onclick="scoreNewHoldings()">🔍 Score Holdings with AI</button>
+        <button class="aa-score-btn" id="aa-score-btn" onclick="scoreNewHoldings()">🔍 Score Holdings</button>
         <span class="aa-scoring-note" id="aa-score-status"></span>
       </div>
 
@@ -771,7 +772,7 @@
           <div class="section-card" style="margin:0;padding:14px;text-align:center"><div class="mdl-meta-lbl">Holdings</div><div class="mdl-meta-val" id="mdl-stat-count">—</div><div class="mdl-meta-sub">positions</div></div>
         </div>
         <div style="margin-top:8px;padding:10px 14px;background:var(--cream);border-radius:8px;font-size:.7rem;color:var(--slate)">
-          ℹ️ Risk score is weighted average of holdings. Expense ratio and yield are sourced from AI scoring. Re-score holdings to update.
+          ℹ️ Risk score is weighted average of holdings. Expense ratio and yield are sourced from holding research. Re-score holdings to update.
         </div>
       </div>
     </div>
@@ -795,7 +796,7 @@
       </table>
       <button class="mdl-add-row-btn" onclick="mdlAddHoldingRow()">＋ Add Holding</button>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <button class="mdl-score-btn" id="mdl-score-btn" onclick="mdlScoreHoldings()">🔍 Score Holdings with AI</button>
+        <button class="mdl-score-btn" id="mdl-score-btn" onclick="mdlScoreHoldings()">🔍 Score Holdings</button>
         <span id="mdl-score-status" style="font-size:.7rem;color:var(--slate)"></span>
       </div>
       <div style="margin-top:14px;padding:12px 16px;background:var(--cream);border-radius:10px;font-size:.72rem;color:var(--slate);line-height:1.6">
@@ -827,7 +828,7 @@
       <div id="mdl-no-events" style="font-size:.78rem;color:var(--slate-lt);font-style:italic;padding:8px 0">No trade events logged yet.</div>
     </div>
     <div id="mdl-tab-optimizer" style="display:none">
-      <div style="font-size:.8rem;color:var(--slate);margin-bottom:16px;line-height:1.65">AI analyzes each holding and suggests lower-cost, better risk-adjusted, or higher-return alternatives. Review before applying changes.</div>
+      <div style="font-size:.8rem;color:var(--slate);margin-bottom:16px;line-height:1.65">The tool analyzes each holding and suggests lower-cost, better risk-adjusted, or higher-return alternatives. Review before applying changes.</div>
       <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;align-items:center">
         <button class="mdl-score-btn" id="mdl-opt-btn" onclick="mdlRunOptimizer()">✨ Run Optimizer</button>
         <label style="display:flex;align-items:center;gap:5px;font-size:.72rem;font-weight:600;color:var(--slate);cursor:pointer"><input type="checkbox" id="opt-lower-er" checked> Lower Cost</label>
@@ -837,7 +838,7 @@
       <div id="mdl-opt-results"></div>
     </div>
     <div id="mdl-tab-research" style="display:none">
-      <div style="font-size:.8rem;color:var(--slate);margin-bottom:16px;line-height:1.65">Look up any ticker for a quick AI-powered research summary — expense ratio, trailing returns, category, and risk profile.</div>
+      <div style="font-size:.8rem;color:var(--slate);margin-bottom:16px;line-height:1.65">Look up any ticker for a quick research summary — expense ratio, trailing returns, category, and risk profile.</div>
       <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
         <input class="mdl-input" id="mdl-research-ticker" placeholder="Ticker (e.g. SCHD, VTI, QQQ)" style="max-width:220px" onkeydown="if(event.key==='Enter')mdlResearch()">
         <button class="mdl-score-btn" onclick="mdlResearch()">🔍 Research</button>
@@ -859,6 +860,16 @@
 
 
 
+
+<!-- ══ TICKER REVIEW ══ -->
+<div class="tr-modal" id="tr-modal" onclick="if(event.target===this)closeTickerReview()">
+  <div class="tr-box">
+    <div class="tr-title">Ticker Review</div>
+    <div class="tr-intro">Tickers that needed an estimated score (not in the verified list) collect here as you analyze portfolios. Approve a score — adjusting it if needed — and it applies right away in this browser.
+      To make approvals firm-wide, download <strong>ticker-scores.json</strong> and upload it to GitHub.</div>
+    <div id="tr-body"></div>
+  </div>
+</div>
 
 <!-- ══ CLIENT PROFILES ══ -->
 <button class="cp-client-bar" id="cp-client-bar" type="button" onclick="cpOpenModal()" title="Save or load a client profile">
@@ -920,9 +931,12 @@
 <script src="20-portfolio-analyzer.js"></script>
 <script src="30-accounts-deepdive.js"></script>
 <script src="40-stress-test.js"></script>
+<script src="45-ticker-scores.js"></script>
 <script src="50-single-stock-data.js"></script>
 <script src="60-model-library.js"></script>
+<script src="65-firm-models-data.js"></script>
 <script src="70-proposal-builder.js"></script>
 <script src="80-client-profiles.js"></script>
+<script src="85-ticker-review.js"></script>
 </body>
 </html>

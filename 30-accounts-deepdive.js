@@ -47,6 +47,7 @@ function clearRowScore(input) {
 }
 
 async function scoreNewHoldings() {
+  if (typeof _tickerDataReady !== 'undefined') await _tickerDataReady;
   const rows = document.querySelectorAll('#aa-holdings-list .aa-holding-row');
   const toScore = [];
   rows.forEach(row => {
@@ -147,7 +148,7 @@ Rules:
   }
 
   btn.disabled = false;
-  btn.textContent = '🔍 Score Holdings with AI';
+  btn.textContent = '🔍 Score Holdings';
 }
 
 function confirmAddAccount() {
