@@ -1,17 +1,35 @@
-# Capital Planning Advisor Tools — build of Nov 25, 2026 (update 2)
+# Capital Planning Advisor Tools — build of Dec 1, 2026
 
 ## Deploy
-Upload/commit **all 15 files** to the site root (same folder), replacing what's there:
+Upload/commit **all 17 files** to the site root (same folder), replacing what's there:
 
     index.html   main.css   ticker-scores.json
     00-api.js  10-core-questionnaire.js  20-portfolio-analyzer.js  30-accounts-deepdive.js
     40-stress-test.js  45-ticker-scores.js  50-single-stock-data.js  60-model-library.js
-    65-firm-models-data.js  70-proposal-builder.js  80-client-profiles.js  85-ticker-review.js
+    65-firm-models-data.js  70-proposal-builder.js  74-market-assumptions.js  75-monte-carlo.js
+    80-client-profiles.js  85-ticker-review.js
 
-Four of these are new: 45-ticker-scores.js, 65-firm-models-data.js, 85-ticker-review.js, ticker-scores.json.
+New in this update: 74-market-assumptions.js and 75-monte-carlo.js (both must be uploaded).
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update
+## What's new in this update (Dec 1, 2026)
+**Monte Carlo — "Will the Money Last?" (Proposal Builder, step 3).** Below the comparison, enter the
+starting value, yearly withdrawal, years of income, when withdrawals start, inflation and fees. It runs
+10,000 simulated markets for the current and proposed portfolios (same markets for both, so the
+comparison is fair; same inputs always give the same answer) and shows the chance the money lasts,
+a range-of-outcomes chart, typical / poor-market ending values and a plain-English summary. It is
+included in the PDF / HTML export along with a hypothetical-results disclosure.
+Starting value fills in from the uploaded portfolio; withdrawal fills from the stress-test distribution
+(or 4% if none).
+
+**Market assumptions are in their own file: 74-market-assumptions.js.** Return, volatility and
+correlation for each asset class. Edit the numbers there (and the `reviewed` date) — nothing else
+needs to change. Defaults are conservative (e.g. US large cap 7%, core bonds 4.5%, cash 3%).
+
+**Earlier Dec 1 changes:** Score Check moved to the bottom and kept collapsed; client-visible "AI"
+wording replaced ("estimated score", "automated analytical tools").
+
+## Update of Nov 25
 **Year-over-year review.** Load a client profile, click New Analysis, upload their current statement →
 a "Year-over-Year Review" panel shows risk score, value, allocation drift, new/sold positions and the
 biggest changes, with a Copy review summary button for Redtail. Saving on a new day keeps the previous
