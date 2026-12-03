@@ -1,4 +1,4 @@
-# Capital Planning Advisor Tools — build of Dec 1, 2026
+# Capital Planning Advisor Tools — build of Dec 3, 2026
 
 ## Deploy
 Upload/commit **all 19 files** to the site root (same folder), replacing what's there:
@@ -12,7 +12,24 @@ Upload/commit **all 19 files** to the site root (same folder), replacing what's 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 1, 2026)
+## What's new in this update (Dec 3, 2026)
+**Fixed: most individual stocks scoring 50 on eMoney uploads.** Unknown tickers were sent for scoring
+40 at a time with too little room for the reply; long company names cut the reply off and the whole
+batch defaulted to 50. Now: batches of 20, twice the room, results matched by ticker, and any complete
+entries from a cut-off reply are kept.
+
+**New backstop for individual stocks.** If a stock still can't be scored, it gets a rough score from
+the eMoney size/style box (Large Value, Small Growth, International, Emerg Mkts…) and sector instead of
+50 — e.g. Large Value + Consumer Defensive ≈ 72, Small Growth + Technology ≈ 94. These show in Score
+Check and Ticker Review to confirm. eMoney's separate Sector column is now read.
+
+**ticker-scores.json: 84 firm-approved stock scores added** (the David / Deb MWP IRA holdings —
+international ADRs, emerging-market ADRs and US large/mid/small caps), on the same scale as the
+built-in table. Adjust any of them in Advisor Tools → Ticker Review, then download and re-upload.
+
+Files changed: ticker-scores.json, 20-portfolio-analyzer.js, 50-single-stock-data.js, README.md.
+
+## Update of Dec 1, 2026
 **Monte Carlo — "Will the Money Last?" (Proposal Builder, step 3).** Below the comparison, enter the
 starting value, yearly withdrawal, years of income, when withdrawals start, inflation and fees. It runs
 10,000 simulated markets for the current and proposed portfolios (same markets for both, so the

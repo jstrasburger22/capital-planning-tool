@@ -1,6 +1,511 @@
 {
   "file": "ticker-scores.json",
-  "updated": "2026-11-25",
+  "updated": "2026-12-03",
   "note": "Firm-approved risk scores. Maintained from Advisor Tools \u2192 Ticker Review. These override the built-in table.",
-  "tickers": {}
+  "tickers": {
+    "ADDYY": {
+      "score": 82,
+      "name": "Adidas AG",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "ABEV": {
+      "score": 82,
+      "name": "Ambev SA",
+      "type": "Emerging Markets Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "AXP": {
+      "score": 80,
+      "name": "American Express Company",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "ELV": {
+      "score": 76,
+      "name": "Elevance Health, Inc.",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "BKKLY": {
+      "score": 82,
+      "name": "Bangkok Bank Public Company Limited",
+      "type": "Emerging Markets Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "BNY": {
+      "score": 78,
+      "name": "Bank of New York Mellon Corp",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "BDX": {
+      "score": 72,
+      "name": "Becton Dickinson and Co",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "BRK B": {
+      "score": 74,
+      "name": "Berkshire Hathaway Inc",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "BTI": {
+      "score": 72,
+      "name": "British American Tobacco p.l.c.",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "CL": {
+      "score": 68,
+      "name": "Colgate-Palmolive Company",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "CFRUY": {
+      "score": 82,
+      "name": "Compagnie Financiere Richemont SA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "CMI": {
+      "score": 80,
+      "name": "Cummins Inc",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "DANOY": {
+      "score": 72,
+      "name": "Danone SA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "VMRK": {
+      "score": 80,
+      "name": "Vivmark Residential",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "FANUY": {
+      "score": 84,
+      "name": "Fanuc Corp",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "FMX": {
+      "score": 80,
+      "name": "Fomento Economico Mexicano SAB de CV",
+      "type": "Emerging Markets Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "HCA": {
+      "score": 80,
+      "name": "HCA Healthcare, Inc.",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "HLN": {
+      "score": 72,
+      "name": "Haleon PLC",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "HENKY": {
+      "score": 74,
+      "name": "Henkel AG & Co. KGaA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "IPGP": {
+      "score": 90,
+      "name": "IPG Photonics Corp",
+      "type": "Small Growth Stock",
+      "approved": "2026-12-03"
+    },
+    "IMO": {
+      "score": 82,
+      "name": "Imperial Oil Ltd",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "ITUB": {
+      "score": 86,
+      "name": "Itau Unibanco Holding SA",
+      "type": "Emerging Markets Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "JMHLY": {
+      "score": 80,
+      "name": "Jardine Matheson Holdings Limited",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "LYG": {
+      "score": 84,
+      "name": "Lloyds Banking Group PLC",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "MSADY": {
+      "score": 80,
+      "name": "MS&AD Insurance Group Holdings, Inc.",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "MIELY": {
+      "score": 82,
+      "name": "Mitsubishi Electric Corporation",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "NOV": {
+      "score": 86,
+      "name": "NOV Inc.",
+      "type": "Small Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "NSRGY": {
+      "score": 70,
+      "name": "Nestle SA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "NEM": {
+      "score": 84,
+      "name": "Newmont Corporation",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "NTR": {
+      "score": 82,
+      "name": "Nutrien Ltd",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "OTIS": {
+      "score": 76,
+      "name": "Otis Worldwide Corporation",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "PRNDY": {
+      "score": 78,
+      "name": "Pernod Ricard SA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "PM": {
+      "score": 72,
+      "name": "Philip Morris International Inc.",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "PWCDF": {
+      "score": 76,
+      "name": "Power Corporation of Canada",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "PROSY": {
+      "score": 88,
+      "name": "Prosus NV",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "SMCAY": {
+      "score": 84,
+      "name": "SMC Corp",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "SLB": {
+      "score": 85,
+      "name": "SLB N.V.",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "SOMLY": {
+      "score": 72,
+      "name": "SECOM CO., LTD.",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "SGSOY": {
+      "score": 74,
+      "name": "SGS SA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "SMNNY": {
+      "score": 82,
+      "name": "Shimano Inc",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "SMPNY": {
+      "score": 80,
+      "name": "Sompo Holdings, Inc.",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "USB": {
+      "score": 80,
+      "name": "U.S. Bancorp",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "UL": {
+      "score": 70,
+      "name": "Unilever PLC",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "UHS": {
+      "score": 82,
+      "name": "Universal Health Services, Inc.",
+      "type": "Small Value Stock",
+      "approved": "2026-12-03"
+    },
+    "UOLGY": {
+      "score": 80,
+      "name": "UOL Group Ltd",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "WY": {
+      "score": 80,
+      "name": "Weyerhaeuser Company",
+      "type": "Mid Growth Stock",
+      "approved": "2026-12-03"
+    },
+    "WPM": {
+      "score": 84,
+      "name": "Wheaton Precious Metals Corp.",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "MDT": {
+      "score": 72,
+      "name": "Medtronic PLC",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "WTW": {
+      "score": 74,
+      "name": "Willis Towers Watson Public Limited Company",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "FNF": {
+      "score": 78,
+      "name": "Fidelity National Financial Inc",
+      "type": "Small Value Stock",
+      "approved": "2026-12-03"
+    },
+    "BKGFY": {
+      "score": 84,
+      "name": "The Berkeley Group Holdings plc",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "HEINY": {
+      "score": 74,
+      "name": "Heineken NV",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "LVMUY": {
+      "score": 82,
+      "name": "Lvmh Moet Hennessy Louis Vuitton SE",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "AAGIY": {
+      "score": 82,
+      "name": "AIA Group Limited",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "ADP": {
+      "score": 74,
+      "name": "Automatic Data Processing, Inc.",
+      "type": "Large Value Stock",
+      "approved": "2026-12-03"
+    },
+    "B": {
+      "score": 86,
+      "name": "Barrick Mining Corporation",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "BIO": {
+      "score": 84,
+      "name": "Bio-Rad Laboratories, Inc.",
+      "type": "Small Value Stock",
+      "approved": "2026-12-03"
+    },
+    "BXP": {
+      "score": 84,
+      "name": "BXP, Inc.",
+      "type": "Small Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "BRO": {
+      "score": 74,
+      "name": "Brown & Brown Inc",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "CHTR": {
+      "score": 84,
+      "name": "Charter Communications, Inc.",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "DASTY": {
+      "score": 82,
+      "name": "Dassault Systemes SE",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "DEO": {
+      "score": 74,
+      "name": "Diageo PLC",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "DG": {
+      "score": 80,
+      "name": "Dollar General Corp",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "EXR": {
+      "score": 76,
+      "name": "Extra Space Storage Inc.",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "FISV": {
+      "score": 86,
+      "name": "Fiserv, Inc.",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "FNV": {
+      "score": 80,
+      "name": "Franco-Nevada Corporation",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "IFF": {
+      "score": 80,
+      "name": "International Flavors & Fragrances Inc.",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "MKKGY": {
+      "score": 78,
+      "name": "Merck KGaA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "OMC": {
+      "score": 76,
+      "name": "Omnicom Group Inc",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "OKE": {
+      "score": 80,
+      "name": "ONEOK, Inc. (Oklahoma)",
+      "type": "Stock",
+      "approved": "2026-12-03"
+    },
+    "PPG": {
+      "score": 78,
+      "name": "PPG Industries, Inc.",
+      "type": "Mid Value Stock",
+      "approved": "2026-12-03"
+    },
+    "RBGLY": {
+      "score": 72,
+      "name": "Reckitt Benckiser Group PLC",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "RELX": {
+      "score": 74,
+      "name": "Relx PLC",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "SHEL": {
+      "score": 76,
+      "name": "Shell plc",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "WMMVY": {
+      "score": 82,
+      "name": "Wal Mart de Mexico SAB de CV",
+      "type": "Emerging Markets Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "WAT": {
+      "score": 80,
+      "name": "Waters Corp",
+      "type": "Mid Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "NE": {
+      "score": 88,
+      "name": "Noble Corporation PLC",
+      "type": "Small Value Stock",
+      "approved": "2026-12-03"
+    },
+    "MICC": {
+      "score": 82,
+      "name": "The Magnum Ice Cream Company N.V.",
+      "type": "Stock",
+      "approved": "2026-12-03"
+    },
+    "HCC": {
+      "score": 90,
+      "name": "Warrior Met Coal Inc",
+      "type": "Small Value Stock",
+      "approved": "2026-12-03"
+    },
+    "BKNG": {
+      "score": 84,
+      "name": "Booking Holdings Inc.",
+      "type": "Large Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "UNVGY": {
+      "score": 82,
+      "name": "Universal Music Group N.V.",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    },
+    "CSL": {
+      "score": 82,
+      "name": "Carlisle Companies Incorporated",
+      "type": "Small Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "CFR": {
+      "score": 80,
+      "name": "Cullen/Frost Bankers, Inc.",
+      "type": "Small Blend Stock",
+      "approved": "2026-12-03"
+    },
+    "HESAY": {
+      "score": 80,
+      "name": "Hermes International SCA",
+      "type": "International Stock (ADR)",
+      "approved": "2026-12-03"
+    }
+  }
 }

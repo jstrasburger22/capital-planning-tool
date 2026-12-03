@@ -102,6 +102,8 @@ function parseCSVLocally(csvText) {
   const iName   = col(['description','name','security']);
   const iClass  = col(['asset class','asset_class','sector','category','type']);
   const iMV     = col(['market value','market_value','mkt value','value','amount']);
+  const iSectorRaw = col(['sector']);
+  const iSector = iSectorRaw !== iClass ? iSectorRaw : -1;   // eMoney: separate Sector column
 
   if (iMV === -1 && iTicker === -1) return null; // can't do anything useful
 
@@ -119,6 +121,7 @@ function parseCSVLocally(csvText) {
     const assetCls  = iClass  >= 0 ? (cells[iClass]  || '').replace(/^"|"$/g,'').trim() : '';
     const mvRaw     = iMV     >= 0 ? (cells[iMV]     || '').replace(/^"|"$/g,'').replace(/[$,]/g,'').trim() : '0';
     const mv        = parseFloat(mvRaw) || 0;
+    const sector    = iSector >= 0 ? (cells[iSector] || '').replace(/^"|"$/g,'').trim() : '';
 
     if (!ticker && !rawName && mv === 0) continue;
 
@@ -145,6 +148,7 @@ function parseCSVLocally(csvText) {
       risk_level: score !== null ? riskLevelLabel(score) : 'Unknown',
       _needsScore: score === null,
       _src: known ? r.src : undefined,
+      sector: sector && !/^(na|n\/a|none|unclassified)$/i.test(sector) ? sector : undefined,
     };
     applyHoldingOverride(holding);
     accountMap[acctName].push(holding);
@@ -202,7 +206,7 @@ async function scoreUnknownTickersBatch(unknownHoldings) {
   const unique = Object.entries(tickerMap);
 
   // Split into batches of 40
-  const BATCH = 40;
+  const BATCH = 20;
   for (let start = 0; start < unique.length; start += BATCH) {
     const batch = unique.slice(start, start + BATCH);
     const batchNum = Math.floor(start / BATCH) + 1;
@@ -252,7 +256,7 @@ Return ONLY a JSON array (no markdown), one entry per security in the same order
           headers: getApiHeaders(),
           body: JSON.stringify({
             model: AI_MODEL,
-            max_tokens: 2000,
+            max_tokens: 4000,
             messages: [{ role: 'user', content: prompt }]
           })
         });
@@ -268,13 +272,21 @@ Return ONLY a JSON array (no markdown), one entry per security in the same order
       if (!data || data.error) continue;
 
       const txt = (data.content || []).map(b => b.text || '').join('').replace(/```json|```/g,'').trim();
+      // Read every complete {...} entry, so a reply that was cut off still keeps what came through
+      let scored = [];
       const m = txt.match(/\[[\s\S]*\]/);
-      if (!m) continue;
-      const scored = JSON.parse(m[0]);
+      try { if (m) scored = JSON.parse(m[0]); } catch (e) { scored = []; }
+      if (!scored.length) {
+        (txt.match(/\{[^{}]*\}/g) || []).forEach(o => { try { scored.push(JSON.parse(o)); } catch (e) {} });
+      }
+      if (!scored.length) continue;
+      const batchKeys = batch.map(([t]) => t);
 
       scored.forEach((s, i) => {
-        if (!batch[i]) return;
-        const [ticker] = batch[i];
+        const rt = String(s.ticker || '').toUpperCase().trim();
+        const idx = rt && batchKeys.indexOf(rt) >= 0 ? batchKeys.indexOf(rt) : (s.ticker ? -1 : i);
+        if (idx < 0 || !batch[idx]) return;
+        const [ticker] = batch[idx];
         const score = Math.round(parseFloat(s.risk_score) || 50);
         const type  = s.type || '';
         const name  = s.name || '';
@@ -301,6 +313,18 @@ Return ONLY a JSON array (no markdown), one entry per security in the same order
       // Don't fail — leave score as 50 fallback for this batch
     }
   }
+
+  // Individual stocks that still have no score: estimate from size/style (+ sector) instead of 50
+  unknownHoldings.forEach(h => {
+    if (!h._needsScore) return;
+    const est = styleBoxStockScore(h);
+    if (est) {
+      h.risk_score = est.score; h.risk_level = riskLevelLabel(est.score);
+      h.type = est.type; h._src = 'rule'; h._styleEst = true;
+      if (typeof logAITicker === 'function') logAITicker(h);   // shows up in Ticker Review to confirm
+      delete h._needsScore;
+    }
+  });
 
   // Assign fallback 50 to anything still unscored
   unknownHoldings.forEach(h => {

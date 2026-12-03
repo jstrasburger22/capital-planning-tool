@@ -398,6 +398,37 @@ function classifyHolding(h) {
   return null;
 }
 
+// Size/style box (eMoney, Morningstar) + sector → rough individual-stock score.
+// Used only when the ticker isn't in the table and the scoring service didn't answer.
+const STYLE_BOX_SCORES = {
+  'large value': 78, 'large blend': 80, 'large growth': 86,
+  'mid value': 80, 'mid blend': 82, 'mid growth': 86,
+  'small value': 84, 'small blend': 86, 'small growth': 90,
+  'international': 80, 'emerg mkts': 84, 'emerging markets': 84,
+};
+const SECTOR_ADJ = {
+  'consumer defensive': -6, 'utilities': -6, 'healthcare': -2, 'real estate': 0, 'industrials': 0,
+  'financial services': 0, 'communication services': 2, 'consumer cyclical': 2,
+  'technology': 4, 'energy': 4, 'basic materials': 4,
+};
+function styleBoxStockScore(h) {
+  const box = String(h.type || '').toLowerCase().trim();
+  const name = String(h.name || '');
+  const fundWords = /\b(fund|etf|portfolio|index|trust|shares|ishares|spdr|vanguard|invesco qqq)\b/i.test(name);
+  const corpName  = /\b(inc|corp|corporation|company|co|plc|n\.?v|s\.?a|ag|se|ltd|limited|holdings?|group|sab de cv)\.?\s*(\(.*\))?$/i.test(name.replace(/_/g, ','));
+  let base = STYLE_BOX_SCORES[box];
+  // eMoney "Unclassified" lines with a company name: treat as an individual stock of unknown size
+  if (base === undefined && /^(unclassified|stock|stocks|equity|common stock)?$/.test(box) && corpName && !fundWords) {
+    return { score: 80, type: 'Stock' };
+  }
+  if (base === undefined || !h.sector || fundWords) return null;   // sector present = an individual stock line
+  const adj = SECTOR_ADJ[String(h.sector).toLowerCase()] || 0;
+  const score = Math.max(68, Math.min(95, base + adj));
+  const label = box === 'international' ? 'International Stock (ADR)' : /emerg/.test(box) ? 'Emerging Markets Stock (ADR)'
+              : box.replace(/\b\w/g, c => c.toUpperCase()) + ' Stock';
+  return { score, type: label };
+}
+
 // ── The single resolver every module uses ──
 function resolveHoldingScore(h) {
   const t = (h.ticker || '').toUpperCase().trim();
@@ -408,6 +439,7 @@ function resolveHoldingScore(h) {
   if (c) return { score: c.score, type: c.type, src: 'rule', note: c.note };
   if (h._src === 'fallback') return { score: 50, type: h.type, src: 'fallback' };
   if (t && _sessionScoreCache[t] !== undefined) return { score: _sessionScoreCache[t], type: h.type, src: 'ai' };
+  if (h._styleEst && !isNaN(n) && n > 0) return { score: Math.round(n), type: h.type, src: 'rule', note: 'style' };
   if (!isNaN(n) && n > 0) return { score: Math.round(n), type: h.type, src: 'ai' };
   return { score: 50, type: h.type, src: 'fallback' };
 }
@@ -555,6 +587,7 @@ function buildScoreCheckHTML() {
     const issues = scoreCheckIssues(h);
     if (issues.length) flagged.push({ h, ai, hi, msg: issues.join(' ') });
     else if (src === 'ai') aiRows.push({ h, ai, hi, msg: 'Estimated score — this ticker is not in the verified table yet.' });
+    else if (h._styleEst) aiRows.push({ h, ai, hi, msg: 'Rough score from the size/style box and sector — not in the verified table yet. Confirm in Ticker Review.' });
   }));
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   if (!total) return '';
