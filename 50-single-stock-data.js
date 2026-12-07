@@ -597,7 +597,7 @@ function buildScoreCheckHTML() {
       <span class="ticker-badge" style="justify-self:start">${r.h.ticker || '—'}</span>
       <div><div style="font-size:.76rem;font-weight:700;color:var(--navy)">${r.h.name || '—'}</div>
            <div style="font-size:.68rem;color:${warn ? '#b45309' : '#6b7e96'};margin-top:2px">${warn ? '⚠️ ' : ''}${r.msg}</div></div>
-      <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;color:${riskColor(parseFloat(r.h.risk_score) || 50)};text-align:center">${Math.round(parseFloat(r.h.risk_score) || 50)}</div>
+      <div style="font-family:'Lora',serif;font-weight:700;font-size:1rem;color:${riskColor(parseFloat(r.h.risk_score) || 50)};text-align:center">${Math.round(parseFloat(r.h.risk_score) || 50)}</div>
       <button class="row-act-btn" style="width:auto;padding:4px 10px" onclick="openRiskEdit(${r.ai},${r.hi},event)">Edit</button>
     </div>`;
   const openAttr = _scoreCheckOpen ? ' open' : '';   // always starts collapsed

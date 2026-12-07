@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=1440, initial-scale=0.75">
 <title>Capital Planning Wealth Management</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Nunito+Sans:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Work+Sans:wght@300;400;500;600;700&family=Nunito:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="main.css">
@@ -39,7 +39,7 @@
     </div>
   </div>
   <div class="hdr-right">
-    <button id="hdr-key-btn" onclick="reopenApiKeyModal()" style="display:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:6px 12px;border-radius:7px;font-family:'Nunito Sans',sans-serif;font-size:.68rem;cursor:pointer;transition:all .18s;" title="Update API Key">🔑 API Key</button>
+    <button id="hdr-key-btn" onclick="reopenApiKeyModal()" style="display:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:6px 12px;border-radius:7px;font-family:'Work Sans',sans-serif;font-size:.68rem;cursor:pointer;transition:all .18s;" title="Update API Key">🔑 API Key</button>
     <div class="adv-menu-wrap">
       <button class="adv-menu-btn" onclick="toggleAdvMenu()">🔒 Advisor Tools ▾</button>
       <div class="adv-dropdown" id="adv-dropdown">
@@ -63,6 +63,7 @@
   </div>
   <div class="welcome-eyebrow">Capital Planning Wealth Management</div>
   <div class="welcome-headline">Smarter conversations.<br><em>Better outcomes.</em></div>
+  <div class="h-bar gold" style="margin:22px auto 22px"></div>
   <div class="welcome-sub">Three tools built to make every client meeting more meaningful — from understanding risk tolerance, to analyzing existing portfolios, to building and tracking your house models.</div>
 </div>
 <div class="tool-cards" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:1180px;">
@@ -78,7 +79,7 @@
       <div class="tc-feat"><div class="tc-feat-dot"></div>Suggested allocation by risk profile</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Full Q&amp;A compliance record · copy to CRM</div>
     </div>
-    <button class="tc-btn tc-btn-client">Open Questionnaire →</button>
+    <button class="tc-btn tc-btn-client pill-btn">Open Questionnaire <span>→</span></button>
   </div>
   <div class="tool-card" onclick="showView('analyzer')">
     <div class="tc-icon tc-icon-advisor">📊</div>
@@ -92,7 +93,7 @@
       <div class="tc-feat"><div class="tc-feat-dot"></div>Stress test · 9 historical scenarios + income bridge</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Drafted client email · single ticker lookup</div>
     </div>
-    <button class="tc-btn tc-btn-advisor">Open Analyzer →</button>
+    <button class="tc-btn tc-btn-advisor pill-btn">Open Analyzer <span>→</span></button>
   </div>
   <div class="tool-card" onclick="showView('proposal')">
     <div class="tc-icon" style="background:linear-gradient(135deg,#fdf3dc,#f0dfa8)">📋</div>
@@ -106,7 +107,7 @@
       <div class="tc-feat"><div class="tc-feat-dot"></div>Sleeve composition table · weighted holdings rollup</div>
       <div class="tc-feat"><div class="tc-feat-dot"></div>Capital Planning branded · save as PDF/HTML</div>
     </div>
-    <button class="tc-btn" style="background:var(--gold);color:#fff">Open Proposal Builder →</button>
+    <button class="tc-btn pill-btn" style="background:var(--gold);color:#fff">Open Proposal Builder <span>→</span></button>
   </div>
   <div class="tool-card" onclick="showView('models')" style="display:none">
     <div class="tc-icon" style="background:linear-gradient(135deg,#e8f4f0,#d0ece6)">🏛️</div>
@@ -342,7 +343,7 @@
 <div class="view" id="view-quiz-results">
 <div class="wrap-md">
   <div style="font-size:.63rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;">Bucket Three · Long-Term Growth Portfolio</div>
-  <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--navy);margin-bottom:6px;">Risk Tolerance Score</div>
+  <div style="font-family:'Lora',serif;font-size:1.8rem;font-weight:700;color:var(--navy);margin-bottom:6px;">Risk Tolerance Score</div>
   <div style="font-size:.83rem;color:#5a6e82;line-height:1.65;margin-bottom:28px;">This score reflects how much market risk feels appropriate for <strong>your long-term Bucket Three portfolio</strong>.</div>
 
   <!-- Single mode hero -->
@@ -416,7 +417,7 @@
 <div class="view" id="view-analyzer">
 <div class="wrap-lg">
   <div class="adv-badge">🔒 Advisor Tool · Confidential</div>
-  <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--navy);margin-bottom:6px;">Portfolio Risk Analyzer</div>
+  <h1 class="page-h">Portfolio <em>Risk Analyzer</em></h1><div class="h-bar"></div>
   <div style="font-size:.82rem;color:var(--slate);margin-bottom:24px;">Upload a client portfolio statement or search a single ticker to generate a risk analysis. For advisor discussion purposes only.</div>
 
   <div class="mode-tabs">
@@ -560,7 +561,7 @@
 <div class="view" id="view-proposal">
   <div class="pb-wrap">
     <div class="pb-eyebrow">🔒 Advisor Tool · Confidential</div>
-    <div class="pb-title">Portfolio Proposal Builder</div>
+    <h1 class="page-h">Portfolio <em>Proposal Builder</em></h1><div class="h-bar"></div>
     <div class="pb-sub">Build a current-vs-proposed comparison by blending Capital Planning house models with free-form sleeves. Save as a client-ready document.</div>
 
     <!-- ── STEP 1: CURRENT PORTFOLIO ── -->
@@ -633,8 +634,8 @@
 
       <div class="pb-no-export" style="margin-left:36px;margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn-print" onclick="pbSaveAsImage()">📄 Save as PDF</button>
-        <button class="btn-ghost" onclick="pbDownloadHtml()" style="border:1.5px solid var(--border);background:transparent;color:var(--slate);padding:9px 18px;border-radius:8px;font-family:'Nunito Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">💾 Save as HTML</button>
-        <button class="btn-ghost" onclick="pbReset()" style="border:1.5px solid var(--border);background:transparent;color:var(--slate);padding:9px 18px;border-radius:8px;font-family:'Nunito Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">↺ Start Over</button>
+        <button class="btn-ghost" onclick="pbDownloadHtml()" style="border:1.5px solid var(--border);background:transparent;color:var(--slate);padding:9px 18px;border-radius:8px;font-family:'Work Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">💾 Save as HTML</button>
+        <button class="btn-ghost" onclick="pbReset()" style="border:1.5px solid var(--border);background:transparent;color:var(--slate);padding:9px 18px;border-radius:8px;font-family:'Work Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer">↺ Start Over</button>
       </div>
 
       <div class="footer-bar" style="margin-left:36px;margin-top:24px">

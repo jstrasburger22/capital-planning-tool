@@ -167,15 +167,15 @@ function renderMdlCard(m) {
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
           <div style="background:#fff;border:1.5px solid #e8e4dc;border-radius:10px;padding:10px;text-align:center">
             <div style="font-size:.5rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a8b8cc;margin-bottom:4px">Model</div>
-            <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:${mCol}">${mFmt}</div>
+            <div style="font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:${mCol}">${mFmt}</div>
           </div>
           <div style="background:#fff;border:1.5px solid #e8e4dc;border-radius:10px;padding:10px;text-align:center">
             <div style="font-size:.5rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a8b8cc;margin-bottom:4px">Benchmark</div>
-            <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:${bCol}">${bFmt}</div>
+            <div style="font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:${bCol}">${bFmt}</div>
           </div>
           <div style="background:#fff;border:1.5px solid #e8e4dc;border-radius:10px;padding:10px;text-align:center">
             <div style="font-size:.5rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a8b8cc;margin-bottom:4px">Spread</div>
-            <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:${dCol}">${dFmt}</div>
+            <div style="font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:${dCol}">${dFmt}</div>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px">
@@ -227,7 +227,7 @@ function renderMdlCard(m) {
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
         <div style="flex:1;min-width:0">
           <div style="font-size:.56rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:5px">${m.profile||'Model'}</div>
-          <div style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:#fff;line-height:1.25;margin-bottom:6px">${m.name||'Unnamed Model'}</div>
+          <div style="font-family:'Lora',serif;font-size:1.05rem;font-weight:700;color:#fff;line-height:1.25;margin-bottom:6px">${m.name||'Unnamed Model'}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
             <span style="font-size:.58rem;color:rgba(255,255,255,.45)">Benchmark: <strong style="color:rgba(255,255,255,.7)">${bench}</strong></span>
             <span style="font-size:.55rem;color:rgba(255,255,255,.25)">·</span>
@@ -237,7 +237,7 @@ function renderMdlCard(m) {
         </div>
         <!-- Risk score circle -->
         <div style="flex-shrink:0;width:58px;height:58px;border-radius:50%;border:2.5px solid ${rCol};background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center">
-          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fff;line-height:1">${riskScore||'—'}</div>
+          <div style="font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:#fff;line-height:1">${riskScore||'—'}</div>
           <div style="font-size:.4rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:1px">${riskScore?rLabel:''}</div>
         </div>
       </div>
@@ -275,7 +275,7 @@ function renderMdlCard(m) {
         <div style="background:#fff;border:1.5px solid #eee8e0;border-radius:12px;padding:12px 14px;position:relative;overflow:hidden">
           <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${ytd==null?'#e8e4dc':ytd>=0?'linear-gradient(90deg,#1d7a50,#22c07a)':'linear-gradient(90deg,#c0392b,#e74c3c)'}"></div>
           <div style="font-size:.5rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a8b8cc;margin-bottom:6px">YTD Return</div>
-          <div id="ytd-${m.id}-${sleeveIdx}" style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:${ytd==null?'#c8c0b8':ytd>=0?'#1d7a50':'#c0392b'};line-height:1">${fmtP(ytd)}</div>
+          <div id="ytd-${m.id}-${sleeveIdx}" style="font-family:'Lora',serif;font-size:1.4rem;font-weight:700;color:${ytd==null?'#c8c0b8':ytd>=0?'#1d7a50':'#c0392b'};line-height:1">${fmtP(ytd)}</div>
           ${ytdBench!=null?`<div style="font-size:.56rem;color:#a8b8cc;margin-top:5px;display:flex;align-items:center;gap:3px">
             <span>Bench ${fmtP(ytdBench)}</span>
             <span style="font-weight:700;color:${(ytd-ytdBench)>=0?'#1d7a50':'#c0392b'}">${(ytd-ytdBench)>=0?'▲':'▼'} ${Math.abs(ytd-ytdBench).toFixed(1)}%</span>
@@ -285,7 +285,7 @@ function renderMdlCard(m) {
         <div style="background:#fff;border:1.5px solid #eee8e0;border-radius:12px;padding:12px 14px;position:relative;overflow:hidden">
           <div style="position:absolute;top:0;left:0;right:0;height:3px;background:${oneY==null?'#e8e4dc':oneY>=0?'linear-gradient(90deg,#2563a8,#3b82f6)':'linear-gradient(90deg,#c0392b,#e74c3c)'}"></div>
           <div style="font-size:.5rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a8b8cc;margin-bottom:6px">1-Year Return</div>
-          <div id="oney-${m.id}-${sleeveIdx}" style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:${oneY==null?'#c8c0b8':oneY>=0?'#2563a8':'#c0392b'};line-height:1">${fmtP(oneY)}</div>
+          <div id="oney-${m.id}-${sleeveIdx}" style="font-family:'Lora',serif;font-size:1.4rem;font-weight:700;color:${oneY==null?'#c8c0b8':oneY>=0?'#2563a8':'#c0392b'};line-height:1">${fmtP(oneY)}</div>
           ${oneYBench!=null?`<div style="font-size:.56rem;color:#a8b8cc;margin-top:5px;display:flex;align-items:center;gap:3px">
             <span>Bench ${fmtP(oneYBench)}</span>
             <span style="font-weight:700;color:${(oneY-oneYBench)>=0?'#1d7a50':'#c0392b'}">${(oneY-oneYBench)>=0?'▲':'▼'} ${Math.abs(oneY-oneYBench).toFixed(1)}%</span>
@@ -298,7 +298,7 @@ function renderMdlCard(m) {
         style="width:100%;padding:10px 16px;border-radius:10px;
                border:1.5px solid #cda561;
                background:linear-gradient(135deg,#1b2b3a,#2d3f4f);
-               font-family:'Nunito Sans',sans-serif;font-size:.72rem;font-weight:700;
+               font-family:'Work Sans',sans-serif;font-size:.72rem;font-weight:700;
                color:#cda561;letter-spacing:.05em;cursor:pointer;transition:all .22s;
                display:flex;align-items:center;justify-content:center;gap:8px;
                box-shadow:0 2px 8px rgba(27,43,58,.15)">
@@ -307,13 +307,13 @@ function renderMdlCard(m) {
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
         <button onclick="event.stopPropagation();openCompareModal('${m.id}',${sleeveIdx})"
           style="padding:8px;border-radius:8px;border:1.5px solid #e8e4dc;background:#fff;
-                 font-family:'Nunito Sans',sans-serif;font-size:.68rem;font-weight:700;
+                 font-family:'Work Sans',sans-serif;font-size:.68rem;font-weight:700;
                  color:#6b7e96;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px">
           ⚖️ Compare
         </button>
         <button onclick="event.stopPropagation();generateProposal('${m.id}',${sleeveIdx})"
           style="padding:8px;border-radius:8px;border:1.5px solid #e8e4dc;background:#fff;
-                 font-family:'Nunito Sans',sans-serif;font-size:.68rem;font-weight:700;
+                 font-family:'Work Sans',sans-serif;font-size:.68rem;font-weight:700;
                  color:#6b7e96;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:5px">
           📄 Proposal
         </button>
@@ -355,11 +355,11 @@ function renderMdlCard(m) {
           <!-- Edit / Delete / Manual perf entry -->
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid #e8e4dc">
             <button onclick="event.stopPropagation();openModelModal('${m.id}')"
-              style="flex:1;padding:9px 18px;border-radius:8px;border:1.5px solid rgba(40,0,6,.2);background:#fff;font-family:'Nunito Sans',sans-serif;font-size:.72rem;font-weight:700;color:#1b2b3a;cursor:pointer;transition:all .18s">
+              style="flex:1;padding:9px 18px;border-radius:8px;border:1.5px solid rgba(40,0,6,.2);background:#fff;font-family:'Work Sans',sans-serif;font-size:.72rem;font-weight:700;color:#1b2b3a;cursor:pointer;transition:all .18s">
               ✏️ Edit Model
             </button>
             <button onclick="event.stopPropagation();mdlDeleteModel('${m.id}')"
-              style="padding:9px 16px;border-radius:8px;border:1.5px solid rgba(192,57,43,.25);background:#fff;font-family:'Nunito Sans',sans-serif;font-size:.72rem;font-weight:700;color:#c0392b;cursor:pointer;transition:all .18s">
+              style="padding:9px 16px;border-radius:8px;border:1.5px solid rgba(192,57,43,.25);background:#fff;font-family:'Work Sans',sans-serif;font-size:.72rem;font-weight:700;color:#c0392b;cursor:pointer;transition:all .18s">
               🗑 Delete
             </button>
           </div>
@@ -1250,26 +1250,26 @@ function openCompareModal(modelId, sleeveIdx) {
   modal.innerHTML = `
     <div style="background:#fff;border-radius:16px;width:100%;max-width:900px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.25)">
       <div style="background:linear-gradient(135deg,#1b2b3a,#2d3f4f);padding:20px 24px;border-radius:16px 16px 0 0;display:flex;justify-content:space-between;align-items:center">
-        <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#fff">Model Comparison</div>
+        <div style="font-family:'Lora',serif;font-size:1.1rem;font-weight:700;color:#fff">Model Comparison</div>
         <button onclick="document.getElementById('compare-modal-overlay').remove()" style="background:transparent;border:none;color:rgba(255,255,255,.7);font-size:1.2rem;cursor:pointer">✕</button>
       </div>
       <div style="padding:20px 24px">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
           <div style="background:#f9f7f4;border-radius:10px;padding:16px">
             <div style="font-size:.56rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a8b8cc;margin-bottom:6px">Model A (Current)</div>
-            <div style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:#1b2b3a">${m.name}</div>
+            <div style="font-family:'Lora',serif;font-size:.95rem;font-weight:700;color:#1b2b3a">${m.name}</div>
             <div style="font-size:.72rem;color:#6b7e96;margin-top:2px">${sName}</div>
           </div>
           <div style="background:#f9f7f4;border-radius:10px;padding:16px">
             <div style="font-size:.56rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a8b8cc;margin-bottom:6px">Model B (Select to compare)</div>
-            <select id="compare-b-select" onchange="updateCompareB()" style="width:100%;padding:8px;border:1.5px solid #e8e4dc;border-radius:7px;font-family:'Nunito Sans',sans-serif;font-size:.75rem;background:#fff">
+            <select id="compare-b-select" onchange="updateCompareB()" style="width:100%;padding:8px;border:1.5px solid #e8e4dc;border-radius:7px;font-family:'Work Sans',sans-serif;font-size:.75rem;background:#fff">
               <option value="">— Select a model —</option>
               ${opts}
             </select>
           </div>
         </div>
         <div id="compare-table" style="overflow-x:auto">
-          <table style="width:100%;border-collapse:collapse;font-family:'Nunito Sans',sans-serif">
+          <table style="width:100%;border-collapse:collapse;font-family:'Work Sans',sans-serif">
             <thead>
               <tr style="border-bottom:2px solid #e8e4dc">
                 <th style="text-align:left;padding:10px 12px;font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a8b8cc">Metric</th>

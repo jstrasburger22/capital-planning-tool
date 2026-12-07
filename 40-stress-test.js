@@ -484,7 +484,7 @@ function buildBridgeScene(opts) {
 
   return `
   <div class="st-bridge-scene" role="img" aria-label="Comparison: the calm side of the portfolio covers ${coverageLabel}, versus the ${recoveryLabel||'recovery'} this downturn historically needed.">
-  <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="'Nunito Sans',system-ui,sans-serif">
+  <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="'Work Sans',system-ui,sans-serif">
     <defs>
       <linearGradient id="${uid}-deck" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${st.deck}"/><stop offset="1" stop-color="${st.deck2}"/></linearGradient>
       <linearGradient id="${uid}-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b8bb0"/><stop offset="1" stop-color="#3f6b8e"/></linearGradient>
@@ -728,15 +728,15 @@ function injectRAStyles() {
   s.textContent = `
     .st-ra{margin-top:24px;background:#fff;border:1px solid #e4e9f0;border-radius:16px;padding:22px 24px;box-shadow:0 2px 14px rgba(20,40,70,.05)}
     .st-ra-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-    .st-ra-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--navy,#1b2b3a);display:flex;align-items:center;gap:9px}
+    .st-ra-title{font-family:'Lora',serif;font-size:1.15rem;font-weight:700;color:var(--navy,#1b2b3a);display:flex;align-items:center;gap:9px}
     .st-ra-badge{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:7px 15px;border-radius:30px}
     .st-ra-cards{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:14px}
     @media(max-width:720px){.st-ra-cards{grid-template-columns:1fr 1fr}.st-ra-narr{grid-column:1/-1}}
     .st-ra-card{background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;padding:16px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
     .st-ra-lbl{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8494a8;margin-bottom:6px}
-    .st-ra-num{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:700;line-height:1}
+    .st-ra-num{font-family:'Lora',serif;font-size:2.6rem;font-weight:700;line-height:1}
     .st-ra-sub{font-size:.66rem;color:#8494a8;margin-top:7px}
-    .st-ra-input{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:700;line-height:1;width:100%;max-width:120px;text-align:center;border:none;border-bottom:2px dashed #cfd8e3;background:transparent;padding:0 0 2px;color:#1b2b3a}
+    .st-ra-input{font-family:'Lora',serif;font-size:2.6rem;font-weight:700;line-height:1;width:100%;max-width:120px;text-align:center;border:none;border-bottom:2px dashed #cfd8e3;background:transparent;padding:0 0 2px;color:#1b2b3a}
     .st-ra-input:focus{outline:none;border-bottom-color:var(--gold,#cda561)}
     .st-ra-input::-webkit-outer-spin-button,.st-ra-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     .st-ra-narr{text-align:left;align-items:flex-start;justify-content:center;font-size:.82rem;line-height:1.6;color:#3d4b5e;background:#fbfcfe}
@@ -914,13 +914,13 @@ ${fontTag}
 <style>${resolvedCSS}</style>
 <style>
   html, body { background:#ffffff !important; margin:0; }
-  body { padding:36px 44px; font-family:'Nunito Sans', sans-serif; max-width:840px; margin:0 auto; }
+  body { padding:36px 44px; font-family:'Work Sans', sans-serif; max-width:840px; margin:0 auto; }
   .stx-letterhead { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #1b2b3a; padding-bottom:14px; margin-bottom:8px; }
-  .stx-firm { font-family:'Playfair Display', serif; font-size:1.25rem; font-weight:700; color:#1b2b3a; }
+  .stx-firm { font-family:'Lora', serif; font-size:1.25rem; font-weight:700; color:#1b2b3a; }
   .stx-firm-sub { font-size:.6rem; letter-spacing:.14em; text-transform:uppercase; color:#cda561; font-weight:700; margin-top:2px; }
   .stx-date { font-size:.68rem; color:#6b7e96; text-align:right; }
   .stx-title-block { margin:18px 0 20px; }
-  .stx-doc-title { font-family:'Playfair Display', serif; font-size:1.5rem; font-weight:700; color:#1b2b3a; }
+  .stx-doc-title { font-family:'Lora', serif; font-size:1.5rem; font-weight:700; color:#1b2b3a; }
   .stx-doc-sub { font-size:.72rem; color:#6b7e96; margin-top:4px; }
   .stx-footer { margin-top:28px; border-top:1px solid #dde4ef; padding-top:14px; font-size:.6rem; color:#6b7e96; line-height:1.7; }
   .st-asset-bar-fill { transition:none !important; }
@@ -1099,7 +1099,7 @@ function renderScenario(key) {
   content.innerHTML = `
     <div style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px">
       <div>
-        <div style="font-size:.95rem;font-weight:700;color:var(--navy);font-family:'Playfair Display',serif;margin-bottom:4px">${scenario.label}</div>
+        <div style="font-size:.95rem;font-weight:700;color:var(--navy);font-family:'Lora',serif;margin-bottom:4px">${scenario.label}</div>
         <div style="font-size:.7rem;color:var(--slate)">${scenario.period} · ${scenario.duration}</div>
       </div>
       ${scenarioBadge}

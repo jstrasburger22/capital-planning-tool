@@ -510,12 +510,12 @@ function saveAsImage(viewId, btnId, filename, forceDownload) {
       <div class="az-score-banner" style="background:#1b2b3a;color:#fff;border-radius:14px;padding:24px 28px;display:flex;align-items:center;gap:24px;margin-bottom:20px">
         <div style="flex:1">
           <div style="font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:4px">Portfolio Risk Analysis</div>
-          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:12px">${portfolioName}</div>
+          <div style="font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:12px">${portfolioName}</div>
           <div style="background:rgba(255,255,255,.15);border-radius:6px;height:10px;margin-bottom:4px"><div style="height:10px;border-radius:6px;width:${overallScore}%;background:${rCol}"></div></div>
           <div style="display:flex;justify-content:space-between;font-size:.6rem;color:rgba(255,255,255,.4)"><span>Conservative (0)</span><span>Moderate (50)</span><span>Aggressive (100)</span></div>
         </div>
         <div style="text-align:center;flex-shrink:0">
-          <div style="font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;color:#fff;line-height:1">${overallScore}</div>
+          <div style="font-family:'Lora',serif;font-size:3rem;font-weight:700;color:#fff;line-height:1">${overallScore}</div>
           <div style="font-size:.75rem;color:rgba(255,255,255,.7)">${overallLevel}</div>
           <div style="font-size:.55rem;color:rgba(255,255,255,.4);margin-top:2px">out of 100</div>
         </div>
@@ -614,7 +614,7 @@ ${fontTag}
   border:1.5px solid var(--border);
   border-radius:7px;
   padding:5px 10px;
-  font-family:'Nunito Sans',sans-serif;
+  font-family:'Work Sans',sans-serif;
   font-size:.65rem;font-weight:700;
   color:var(--slate);cursor:pointer;
   transition:all .18s;white-space:nowrap;
@@ -630,7 +630,7 @@ ${fontTag}
 <div class="print-target" style="display:block">
 ${exportBody}
 </div>
-<p style="font-family:'Nunito Sans',sans-serif;font-size:11px;color:#aaa;text-align:center;margin:32px 0 16px;padding-top:16px;border-top:1px solid #eee">
+<p style="font-family:'Work Sans',sans-serif;font-size:11px;color:#aaa;text-align:center;margin:32px 0 16px;padding-top:16px;border-top:1px solid #eee">
   To save as PDF: press <strong>Ctrl+P</strong> (or <strong>Cmd+P</strong> on Mac) and choose <strong>Save as PDF</strong>
 </p>
 

@@ -816,7 +816,7 @@ function startEditPortfolioTitle() {
   const current = el.firstChild ? el.firstChild.textContent.trim() : el.textContent.trim();
   el.innerHTML = `
     <input id="az-title-input" type="text" value="${current.replace(/"/g,'&quot;')}"
-      style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fff;
+      style="font-family:'Lora',serif;font-size:1.3rem;font-weight:700;color:#fff;
              background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);
              border-radius:6px;padding:2px 10px;outline:none;width:280px;max-width:90vw"
       onblur="commitPortfolioTitle()"
@@ -831,12 +831,12 @@ function commitPortfolioTitle() {
   if (!input) return;
   const val = input.value.trim() || 'Investment Portfolio';
   const el  = document.getElementById('az-portfolio-title');
-  if (el) el.innerHTML = `${val}<span style="font-size:.65rem;opacity:.45;font-family:'Nunito Sans',sans-serif;font-weight:600;letter-spacing:.05em">✎</span>`;
+  if (el) el.innerHTML = `${val}<span style="font-size:.65rem;opacity:.45;font-family:'Work Sans',sans-serif;font-weight:600;letter-spacing:.05em">✎</span>`;
 }
 
 function cancelPortfolioTitle(original) {
   const el = document.getElementById('az-portfolio-title');
-  if (el) el.innerHTML = `${original}<span style="font-size:.65rem;opacity:.45;font-family:'Nunito Sans',sans-serif;font-weight:600;letter-spacing:.05em">✎</span>`;
+  if (el) el.innerHTML = `${original}<span style="font-size:.65rem;opacity:.45;font-family:'Work Sans',sans-serif;font-weight:600;letter-spacing:.05em">✎</span>`;
 }
 
 // Format a raw portfolio name into a clean client-facing title.
@@ -929,7 +929,7 @@ function renderPortfolio(data) {
     <div class="az-score-banner">
       <div style="flex:1;min-width:0">
         <div class="az-score-ey">Portfolio Risk Analysis</div>
-        <div class="az-score-title" id="az-portfolio-title" onclick="startEditPortfolioTitle()" title="Click to rename" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px">${formatPortfolioTitle(data.portfolio_name)}<span style="font-size:.65rem;opacity:.45;font-family:'Nunito Sans',sans-serif;font-weight:600;letter-spacing:.05em">✎</span></div>
+        <div class="az-score-title" id="az-portfolio-title" onclick="startEditPortfolioTitle()" title="Click to rename" style="cursor:pointer;display:inline-flex;align-items:center;gap:8px">${formatPortfolioTitle(data.portfolio_name)}<span style="font-size:.65rem;opacity:.45;font-family:'Work Sans',sans-serif;font-weight:600;letter-spacing:.05em">✎</span></div>
         <div class="az-bar-bg"><div class="az-bar-fill" id="az-bar" style="width:0%"></div></div>
         <div class="az-bar-cap"><span>Conservative (0)</span><span>Moderate (50)</span><span>Aggressive (100)</span></div>
       </div>
@@ -939,7 +939,7 @@ function renderPortfolio(data) {
         <div style="font-size:.55rem;color:rgba(255,255,255,.4);margin-top:2px">out of 100</div>
         <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)">
           <div style="font-size:.52rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.1em">Total Portfolio Value</div>
-          <div id="az-total-balance" style="font-size:1rem;font-weight:700;color:#fff;font-family:'Playfair Display',serif">—</div>
+          <div id="az-total-balance" style="font-size:1rem;font-weight:700;color:#fff;font-family:'Lora',serif">—</div>
         </div>
       </div>
     </div>
@@ -950,11 +950,11 @@ function renderPortfolio(data) {
     <!-- ── SAVE BUTTONS (top of results) ── -->
     <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
       <button onclick="saveAsImage('view-analyzer','az-img-btn-top','portfolio-analysis')" id="az-img-btn-top"
-        style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:1.5px solid #cda561;background:transparent;color:#cda561;font-family:'Nunito Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s">
+        style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:1.5px solid #cda561;background:transparent;color:#cda561;font-family:'Work Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s">
         📄 Save as PDF
       </button>
       <button onclick="downloadHtml('portfolio-analysis')" id="az-html-btn"
-        style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:1.5px solid #e8e4dc;background:transparent;color:#6b7e96;font-family:'Nunito Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s">
+        style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:1.5px solid #e8e4dc;background:transparent;color:#6b7e96;font-family:'Work Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s">
         💾 Save as HTML
       </button>
       <button class="btn-print" id="az-copy-btn-top" onclick="copyAnalyzerSummary()"
@@ -1082,7 +1082,7 @@ function renderAccountBlock(acct, ai) {
         <div style="text-align:right;display:flex;gap:24px;align-items:flex-start">
           <div>
             <div style="font-size:.6rem;color:var(--slate-lt);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Account Balance</div>
-            <div id="${id}-balance" style="font-size:1.1rem;font-weight:700;color:var(--navy);font-family:'Playfair Display',serif">—</div>
+            <div id="${id}-balance" style="font-size:1.1rem;font-weight:700;color:var(--navy);font-family:'Lora',serif">—</div>
           </div>
           <div>
             <div style="font-size:.6rem;color:var(--slate-lt);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px">Account Risk Score</div>
@@ -1193,7 +1193,7 @@ function startEditAccountTitle(ai) {
   const acct   = _portfolioAccounts[ai];
   const current = acct ? acct.account_name || ('Account ' + (ai + 1)) : ('Account ' + (ai + 1));
   el.innerHTML = `<input id="${id}-title-input" type="text" value="${current.replace(/"/g,'&quot;')}"
-    style="font-family:'Nunito Sans',sans-serif;font-size:.95rem;font-weight:700;color:var(--navy);
+    style="font-family:'Work Sans',sans-serif;font-size:.95rem;font-weight:700;color:var(--navy);
            background:#f4f6fa;border:1.5px solid var(--teal);border-radius:6px;
            padding:3px 10px;outline:none;width:260px;max-width:80vw"
     onblur="commitAccountTitle(${ai})"
@@ -1456,7 +1456,7 @@ function recalcPortfolio() {
     const displayScore = (acct._manualScoreOverride !== undefined) ? acct._manualScoreOverride : acctScore;
     if (scoreEl) {
       const overrideMark = acct._manualScoreOverride !== undefined
-        ? `<span style="font-size:.52rem;color:#d4820a;font-weight:700;font-family:'Nunito Sans',sans-serif;vertical-align:middle"> ✎</span>`
+        ? `<span style="font-size:.52rem;color:#d4820a;font-weight:700;font-family:'Work Sans',sans-serif;vertical-align:middle"> ✎</span>`
         : `<span style="font-size:.6rem;opacity:.35;font-weight:600">✎</span>`;
       scoreEl.innerHTML = `${displayScore}${overrideMark}`;
       scoreEl.style.color = riskColor(displayScore);

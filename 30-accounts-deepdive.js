@@ -396,7 +396,7 @@ const PIE_SLEEVE_COLORS = {
 
 function drawDonutSVG(svgEl, legendEl, buckets, total, centerLine1, centerLine2) {
   if (total === 0) {
-    svgEl.innerHTML = '<text x="110" y="115" text-anchor="middle" fill="#6b7e96" font-size="12" font-family="Nunito Sans">No data</text>';
+    svgEl.innerHTML = '<text x="110" y="115" text-anchor="middle" fill="#6b7e96" font-size="12" font-family="Work Sans">No data</text>';
     if (legendEl) legendEl.innerHTML = '';
     return;
   }
@@ -416,8 +416,8 @@ function drawDonutSVG(svgEl, legendEl, buckets, total, centerLine1, centerLine2)
     if (legendEl) legendHTML += `<div class="dd-legend-item"><div class="dd-legend-dot" style="background:${col}"></div><span class="dd-legend-label">${label}</span><span class="dd-legend-pct">${pct}%</span></div>`;
     startAngle = end;
   });
-  slicesHTML += `<text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#1b2b3a" font-size="10" font-weight="700" font-family="Nunito Sans,sans-serif">${centerLine1}</text>`;
-  slicesHTML += `<text x="${cx}" y="${cy+9}" text-anchor="middle" fill="#1b2b3a" font-size="10" font-weight="700" font-family="Nunito Sans,sans-serif">${centerLine2}</text>`;
+  slicesHTML += `<text x="${cx}" y="${cy-6}" text-anchor="middle" fill="#1b2b3a" font-size="10" font-weight="700" font-family="Work Sans,sans-serif">${centerLine1}</text>`;
+  slicesHTML += `<text x="${cx}" y="${cy+9}" text-anchor="middle" fill="#1b2b3a" font-size="10" font-weight="700" font-family="Work Sans,sans-serif">${centerLine2}</text>`;
   svgEl.innerHTML = slicesHTML;
   if (legendEl) legendEl.innerHTML = legendHTML;
 }

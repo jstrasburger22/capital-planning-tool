@@ -510,7 +510,7 @@ function pbUpdateModelPreview(resetSleeve) {
   document.getElementById('pb-model-preview').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <div><strong>${model.name}</strong>${sleeve.name && sleeve.name !== 'Current' ? ' · ' + sleeve.name : ''}</div>
-      <div><span style="color:${col};font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700">${Math.round(risk)}</span> <span style="font-size:.65rem;color:var(--slate-lt)">risk score</span></div>
+      <div><span style="color:${col};font-family:'Lora',serif;font-size:1.2rem;font-weight:700">${Math.round(risk)}</span> <span style="font-size:.65rem;color:var(--slate-lt)">risk score</span></div>
     </div>
     ${refRow}
     ${holdingsHtml}`;
@@ -711,8 +711,8 @@ function pbRenderComparison() {
     return `<tr>
       <td style="font-weight:700;color:var(--navy);font-size:.78rem;padding:6px 8px">${s.modelName}${s.sleeveName ? ' · ' + s.sleeveName : ''}</td>
       <td style="font-size:.7rem;color:var(--slate);padding:6px 8px">${s.sourceType === 'cp-model' ? 'CP Model' : 'Custom'}</td>
-      <td style="text-align:center;font-weight:700;font-family:'Playfair Display',serif;padding:6px 8px">${s.weight.toFixed(1)}%</td>
-      <td style="text-align:center;color:${col};font-weight:700;font-family:'Playfair Display',serif;padding:6px 8px">${Math.round(s.risk_score)}</td>
+      <td style="text-align:center;font-weight:700;font-family:'Lora',serif;padding:6px 8px">${s.weight.toFixed(1)}%</td>
+      <td style="text-align:center;color:${col};font-weight:700;font-family:'Lora',serif;padding:6px 8px">${Math.round(s.risk_score)}</td>
     </tr>`;
   }).join('');
 
@@ -776,7 +776,7 @@ function pbRenderComparison() {
     ${sleeveRows ? `
     <div style="margin-top:22px">
       <div style="font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);margin-bottom:10px">Proposed Sleeve Composition</div>
-      <table style="width:100%;border-collapse:collapse;font-family:'Nunito Sans',sans-serif">
+      <table style="width:100%;border-collapse:collapse;font-family:'Work Sans',sans-serif">
         <thead>
           <tr style="border-bottom:2px solid var(--navy)">
             <th style="text-align:left;font-size:.6rem;color:var(--slate-lt);font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px">Sleeve</th>

@@ -1,4 +1,4 @@
-# Capital Planning Advisor Tools — build of Dec 3, 2026
+# Capital Planning Advisor Tools — build of Dec 6, 2026
 
 ## Deploy
 Upload/commit **all 19 files** to the site root (same folder), replacing what's there:
@@ -12,7 +12,15 @@ Upload/commit **all 19 files** to the site root (same folder), replacing what's 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 3, 2026)
+## What's new in this update (Dec 6, 2026)
+**Light refresh to match capital-planning.com.** Same layout and navy/gold colors; headings now use the
+website's serif (Lora) and body text Work Sans; a short gold bar under the home headline; page titles
+in the website style ("Portfolio *Risk Analyzer*" with a short bar underneath); rounded pill buttons;
+slightly rounder cards. No changes to scoring, calculations or saved data.
+
+Files changed: index.html, main.css, and font names in the .js files (all files — re-upload all).
+
+## Update of Dec 3, 2026
 **Fixed: most individual stocks scoring 50 on eMoney uploads.** Unknown tickers were sent for scoring
 40 at a time with too little room for the reply; long company names cut the reply off and the whole
 batch defaulted to 50. Now: batches of 20, twice the room, results matched by ticker, and any complete
