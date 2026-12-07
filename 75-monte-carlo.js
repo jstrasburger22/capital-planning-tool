@@ -19,6 +19,10 @@
 const MC_PATHS = 10000;
 const MC_SEED  = 20261201;
 let _paState = { amount: null, amountEdited: false, years: 10, fee: 1.0, inflation: MARKET_ASSUMPTIONS.inflation };
+let _ddPaState = { amount: null, amountEdited: false, years: 10, fee: 1.0, inflation: MARKET_ASSUMPTIONS.inflation };
+let _ddPaOpen = false;
+// Two places show analytics: the Proposal Builder ('pb') and the Analyzer's Deep Dive ('dd')
+const _paCtx = ctx => ctx === 'dd' ? { S: _ddPaState, out: 'dd-pa-results', pre: 'ddpa' } : { S: _paState, out: 'mc-results', pre: 'pa' };
 let _mcZ = null, _mcZYears = 0;
 let _mcTimer = null;
 let _mcLast = null;           // plain-text summary for Meeting Notes
@@ -179,8 +183,8 @@ function _paProposedFundFacts() {
   });
   return { er: erW >= 0.6 ? er / erW : null, yld: yW >= 0.6 ? y / yW : null };
 }
-function _paCurrentExpRatio() {
-  const items = _mcCurrentItems(); if (!items) return null;
+function _paCurrentExpRatio(items) {
+  items = items || _mcCurrentItems(); if (!items) return null;
   const fi = {};
   if (typeof _fiState !== 'undefined' && _fiState.rows) _fiState.rows.forEach(r => { if (r.er && r.er.v !== null) fi[r.f.ticker] = r.er.v; if (r.isStock) fi[r.f.ticker] = 0; });
   let tot = 0, cov = 0, wer = 0;
@@ -191,7 +195,9 @@ function _paCurrentExpRatio() {
     if (e === undefined && (assetBucket(h) === 'Cash' || /stock|adr/i.test(h.type || '') || h.sector)) e = 0;
     if (e !== undefined) { cov += w; wer += w * e; }
   });
-  return tot && cov / tot >= 0.6 ? wer / cov : null;
+  if (!tot || cov / tot < 0.6) return null;
+  const r = new Number(wer / cov); r.unchecked = 1 - cov / tot;   // share of value with no ratio yet
+  return r;
 }
 
 // ── X-ray groups ──
@@ -217,13 +223,26 @@ function _mc$(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocal
 const _paP = (x, d = 1) => (x * 100).toFixed(d) + '%';
 const _paSP = (x, d = 1) => (x >= 0 ? '+' : '') + (x * 100).toFixed(d) + '%';
 
-function mcOnInput(field, el) {
+function mcOnInput(field, el, ctx) {
   const v = _mcNum(el.value);
   if (isNaN(v)) return;
-  _paState[field] = v;
-  if (field === 'amount') _paState.amountEdited = true;
+  const S = _paCtx(ctx).S;
+  S[field] = v;
+  if (field === 'amount') S.amountEdited = true;
   clearTimeout(_mcTimer);
-  _mcTimer = setTimeout(mcRenderResults, 250);
+  _mcTimer = setTimeout(() => mcRenderResults(ctx), 250);
+}
+function _paInputsHTML(ctx) {
+  const { S, pre } = _paCtx(ctx);
+  const f = (id, label, field, val, step, suffix) => `
+      <label class="mc-field"><span>${label}</span>
+        <div class="mc-in"><input id="${pre}-${id}" type="number" step="${step}" value="${val}" oninput="mcOnInput('${field}',this,'${ctx}')">${suffix ? `<em>${suffix}</em>` : ''}</div></label>`;
+  return `<div class="mc-inputs">
+          ${f('amount', 'Investment amount ($)', 'amount', S.amount, 1000, '')}
+          ${f('years', 'Projection period', 'years', S.years, 1, 'yrs')}
+          ${f('fee', 'Annual advisory + fund fees', 'fee', S.fee, 0.05, '%')}
+          ${f('infl', 'Inflation', 'inflation', S.inflation, 0.1, '%')}
+        </div>`;
 }
 
 function mcRender() {
@@ -233,18 +252,10 @@ function mcRender() {
   if (!c && !noCurrent) { wrap.innerHTML = ''; return; }
   if (!_paState.amountEdited) _paState.amount = c ? Math.round(c.total_value) : (_paState.amount || 1000000);
   if (!document.getElementById('mc-results')) {
-    const f = (id, label, field, val, step, suffix) => `
-      <label class="mc-field"><span>${label}</span>
-        <div class="mc-in"><input id="${id}" type="number" step="${step}" value="${val}" oninput="mcOnInput('${field}',this)">${suffix ? `<em>${suffix}</em>` : ''}</div></label>`;
     wrap.innerHTML = `
       <div class="mc-card pa-card">
         <div class="mc-title">📊 Portfolio Analytics <span>Current vs. proposed · return, risk, stress tests &amp; allocation</span></div>
-        <div class="mc-inputs">
-          ${f('pa-amount', 'Investment amount ($)', 'amount', _paState.amount, 1000, '')}
-          ${f('pa-years', 'Projection period', 'years', _paState.years, 1, 'yrs')}
-          ${f('pa-fee', 'Annual advisory + fund fees', 'fee', _paState.fee, 0.05, '%')}
-          ${f('pa-infl', 'Inflation', 'inflation', _paState.inflation, 0.1, '%')}
-        </div>
+        ${_paInputsHTML('pb')}
         <div id="mc-results"></div>
       </div>`;
   } else if (!_paState.amountEdited) {
@@ -274,8 +285,10 @@ function _paChart(sides, years, amount) {
   </svg>`;
 }
 
-function mcRenderResults() {
-  const out = document.getElementById('mc-results');
+function mcRenderResults(ctx) {
+  ctx = ctx === 'dd' ? 'dd' : 'pb';
+  const _C = _paCtx(ctx), _paState = _C.S;
+  const out = document.getElementById(_C.out);
   if (!out) return;
   const inp = {
     amount: Math.max(0, _paState.amount || 0),
@@ -284,12 +297,12 @@ function mcRenderResults() {
   };
   if (!inp.amount) { out.innerHTML = '<div class="mc-empty">Enter an investment amount to see the analytics.</div>'; return; }
   const sides = [];
-  const cItems = _mcCurrentItems(), pItems = _mcProposedItems();
+  const cItems = ctx === 'dd' ? _ddPaItems() : _mcCurrentItems(), pItems = ctx === 'dd' ? null : _mcProposedItems();
   const cCats = cItems ? _mcCategoryWeights(cItems) : null;
   const pCats = pItems ? _mcCategoryWeights(pItems) : null;
   if (cCats) sides.push({ key: 'current', label: 'Current', color: '#5a6f88', cats: cCats, items: cItems });
   if (pCats) sides.push({ key: 'proposed', label: 'Proposed', color: '#b8893a', cats: pCats, items: pItems });
-  if (!sides.length) { out.innerHTML = '<div class="mc-empty">Add sleeves to the proposed portfolio to see the analytics.</div>'; return; }
+  if (!sides.length) { out.innerHTML = `<div class="mc-empty">${ctx === 'dd' ? 'Select at least one account above to see the analytics.' : 'Add sleeves to the proposed portfolio to see the analytics.'}</div>`; return; }
 
   const fee = inp.fee / 100, infl = inp.inflation / 100, rf = MARKET_ASSUMPTIONS.riskFree / 100;
   sides.forEach(sd => {
@@ -307,9 +320,9 @@ function mcRenderResults() {
     const worst = sd.stress.filter(x => !x.bull).sort((a, b) => a.r - b.r)[0];
     sd.worst = worst;
     sd.recoverYrs = worst && worst.r < 0 && sd.net > 0 ? Math.log(1 / (1 + worst.r / 100)) / Math.log(1 + sd.net) : null;
-    sd.score = sd.key === 'current' ? (_pbState.current && _pbState.current.risk_score) : (pbComputeProposed().risk);
+    sd.score = ctx === 'dd' ? _ddPaScore(sd.items) : sd.key === 'current' ? (_pbState.current && _pbState.current.risk_score) : (pbComputeProposed().risk);
     if (sd.key === 'proposed') { const f = _paProposedFundFacts(); sd.er = f.er; sd.pubYld = f.yld; }
-    else sd.er = _paCurrentExpRatio();
+    else sd.er = _paCurrentExpRatio(sd.items);
     sd.yield = sd.pubYld != null ? sd.pubYld / 100 : sd.st.yld;
     sd.end = sd.dist.bands[inp.years - 1];
   });
@@ -359,7 +372,7 @@ function mcRenderResults() {
     ['Correlation to stocks / bonds', sd => `${sd.st.corrStocks.toFixed(2)} / ${sd.st.corrBonds.toFixed(2)}`, null, null, 'How closely the portfolio tracks US stocks and core bonds'],
     ['Diversification benefit', sd => `${((sd.st.divRatio - 1) * 100).toFixed(0)}%`, sd => sd.st.divRatio, true, 'How much mixing assets lowers risk vs. holding each on its own'],
     ['Positions / effective positions', sd => `${sd.nPos} / ${sd.effN.toFixed(0)}`, sd => sd.effN, true, 'Effective positions counts how evenly money is spread'],
-    ['Weighted expense ratio', sd => sd.er != null ? sd.er.toFixed(2) + '%' : '<i>run Fund Ideas</i>', sd => sd.er, false, 'Fund costs only (proposed: published model figures)'],
+    ['Weighted expense ratio', sd => sd.er != null ? (+sd.er).toFixed(2) + '%' + (sd.er.unchecked > 0.005 ? ` <i>excl. ${(sd.er.unchecked * 100).toFixed(0)}% not yet checked</i>` : '') : '<i>run Fund Ideas</i>', sd => sd.er == null ? null : +sd.er, false, 'Fund costs only (proposed: published model figures)'],
   ];
   const rows = M.map(m => {
     if (!m[1]) return `<tr class="pa-sec"><td colspan="${sides.length + 1}">${m[0]}</td></tr>`;
@@ -410,14 +423,14 @@ function mcRenderResults() {
       In the worst historical stress test it would have ${ps.worst.r < 0 ? 'lost' : 'gained'} about ${Math.abs(ps.worst.r).toFixed(0)}% versus ${Math.abs(cs.worst.r).toFixed(0)}% for the current portfolio.`;
   } else {
     const s0 = sides[0];
-    summary = `The ${s0.label.toLowerCase()} portfolio has an expected return of <strong>${_paP(s0.net, 2)}</strong> after fees, with volatility of ${_paP(s0.st.sigma)}.`;
+    summary = `${ctx === 'dd' ? 'This portfolio' : 'The ' + s0.label.toLowerCase() + ' portfolio'} has an expected return of <strong>${_paP(s0.net, 2)}</strong> after fees, with volatility of ${_paP(s0.st.sigma)}.`;
   }
   _mcLast = 'Portfolio analytics: ' + sides.map(sd => `${sd.label.toLowerCase()} expected return ${_paP(sd.net, 2)} after ${inp.fee}% fees (std. dev. ${_paP(sd.st.sigma)}, worst stress ${sd.worst.r.toFixed(0)}%)`).join('; ') + '.';
 
   out.innerHTML = `
     <div class="pa-heroes${two ? '' : ' one'}">${sides.map(head).join(two ? delta : '')}</div>
     <div class="pa-emoney pb-no-export"><span>eMoney growth rate${two ? 's' : ''}:</span> ${sides.map(sd => `<b>${sd.label} ${_paP(sd.net, 2)}</b>`).join(' · ')}
-      <button class="row-act-btn pa-copy" onclick="paCopyForEmoney()">📋 Copy for eMoney</button></div>
+      <button class="row-act-btn pa-copy" onclick="paCopyForEmoney('${ctx}')">📋 Copy for eMoney</button></div>
     <div class="mc-headline">${summary}</div>
     <div class="pa-grid">
       <div class="pa-panel"><div class="pa-ph">Key metrics</div>
@@ -443,15 +456,16 @@ function mcRenderResults() {
     </div>`;
 }
 
-function paCopyForEmoney() {
+function paCopyForEmoney(ctx) {
   const items = [];
-  [['Current', _mcCurrentItems()], ['Proposed', _mcProposedItems()]].forEach(([lab, it]) => {
+  const { S: _paState, out } = _paCtx(ctx);
+  (ctx === 'dd' ? [['Current', _ddPaItems()]] : [['Current', _mcCurrentItems()], ['Proposed', _mcProposedItems()]]).forEach(([lab, it]) => {
     const cats = it ? _mcCategoryWeights(it) : null; if (!cats) return;
     const st = mcPortfolioStats(cats), fee = (_paState.fee || 0) / 100;
     items.push(`${lab} portfolio — growth rate ${((st.geo - fee) * 100).toFixed(2)}% after ${(_paState.fee || 0).toFixed(2)}% fees (before fees ${(st.geo * 100).toFixed(2)}%), standard deviation ${(st.sigma * 100).toFixed(1)}%`);
   });
   const text = items.join('\n') + `\nSource: CPWM long-term capital market assumptions (reviewed ${MARKET_ASSUMPTIONS.reviewed}); hypothetical.`;
-  const done = () => { const b = document.querySelector('.pa-copy'); if (b) { b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = '📋 Copy for eMoney'; }, 1800); } };
+  const done = () => { const b = document.querySelector('#' + out + ' .pa-copy'); if (b) { b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = '📋 Copy for eMoney'; }, 1800); } };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
 }
 
@@ -471,4 +485,41 @@ function paCopyForEmoney() {
     _mcLast = null;
     const w = document.getElementById('pb-montecarlo'); if (w) w.innerHTML = '';
   };
+})();
+
+
+// ══════════════════════════════════════════════════════════════════════
+// DEEP DIVE — the same analytics for the analyzed portfolio (accounts selected in the Deep Dive)
+// ══════════════════════════════════════════════════════════════════════
+function _ddPaItems() {
+  if (typeof _portfolioAccounts === 'undefined' || !_portfolioAccounts.length) return null;
+  const hs = (typeof getActiveDDHoldings === 'function') ? getActiveDDHoldings()
+           : _portfolioAccounts.flatMap(a => a.holdings || []);
+  const items = hs.filter(h => !h._excluded).map(h => ({ h, w: parseFloat(h.market_value) || 0 })).filter(x => x.w > 0);
+  return items.length ? items : null;
+}
+function _ddPaScore(items) {
+  let w = 0, s = 0;
+  (items || []).forEach(({ h, w: v }) => { if (/debit/i.test(h.type || '')) return; w += v; s += v * (parseFloat(h.risk_score) || 50); });
+  return w ? Math.round(s / w) : null;
+}
+function ddPaRender() {
+  const wrap = document.getElementById('dd-analytics');
+  if (!wrap) return;
+  const items = _ddPaItems();
+  if (!_ddPaState.amountEdited) _ddPaState.amount = Math.round((items || []).reduce((s, x) => s + x.w, 0)) || 1000000;
+  wrap.innerHTML = `
+    <details class="dd-pa" ontoggle="_ddPaOpen=this.open;if(this.open)mcRenderResults('dd')"${_ddPaOpen ? ' open' : ''}>
+      <summary><span>📈</span><span class="dd-pa-t">Portfolio Analytics</span><span class="dd-pa-s">expected return · Sharpe &amp; risk metrics · stress tests · allocation X-ray · growth projection</span><span style="flex:1"></span><span class="dd-chevron">▼</span></summary>
+      <div class="mc-card pa-card" style="margin-top:12px">
+        ${_paInputsHTML('dd')}
+        <div id="dd-pa-results"></div>
+      </div>
+    </details>`;
+  if (_ddPaOpen) mcRenderResults('dd');
+}
+(function () {
+  if (typeof renderDeepDive !== 'function') return;
+  const _prev = renderDeepDive;
+  renderDeepDive = function () { _prev.apply(this, arguments); try { ddPaRender(); } catch (e) { console.warn('Deep Dive analytics:', e); } };
 })();

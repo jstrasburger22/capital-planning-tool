@@ -1054,6 +1054,10 @@ function renderPortfolio(data) {
         <div class="dd-section-title">Asset Category Breakdown</div>
         <div class="dd-sub-grid" id="dd-sub-grid"><!-- populated by JS --></div>
 
+        <!-- Portfolio Analytics (same engine as the Proposal Builder) -->
+        <div class="dd-section-title">Portfolio Analytics</div>
+        <div id="dd-analytics"></div>
+
         <!-- Stress Test -->
         <div class="dd-section-title">Stress Testing</div>
         <button class="dd-narrative-btn" style="background:linear-gradient(135deg,#1f2d3a,#263547)" onclick="openStressTest()">

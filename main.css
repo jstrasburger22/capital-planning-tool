@@ -1059,3 +1059,12 @@ body{font-family:'Work Sans',sans-serif;}
 .pa-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:middle}
 
 .ac-sub{font-size:.6rem;color:#7c2d12;font-weight:700;margin-top:2px}
+
+/* ── Deep Dive: Portfolio Analytics ── */
+.dd-pa{margin-bottom:18px}
+.dd-pa > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px 18px;font-family:'Work Sans',sans-serif}
+.dd-pa > summary::-webkit-details-marker{display:none}
+.dd-pa[open] > summary{border-color:var(--gold)}
+.dd-pa[open] > summary .dd-chevron{transform:rotate(180deg)}
+.dd-pa-t{font-family:'Lora',serif;font-weight:600;font-size:1rem;color:var(--navy)}
+.dd-pa-s{font-size:.68rem;color:var(--slate)}

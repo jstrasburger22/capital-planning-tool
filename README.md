@@ -12,7 +12,18 @@ Upload/commit **all 21 files** to the site root (same folder), replacing what's 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 7, 2026 — liquid vs. illiquid alternatives)
+## What's new in this update (Dec 7, 2026 — Deep Dive analytics)
+**Portfolio Analytics inside the Deep Dive.** Analyzer → Deep Dive Analysis now has an expandable
+"Portfolio Analytics" section with everything from the Proposal Builder view — expected return (eMoney
+growth rate + copy button), Sharpe, Sortino, beta, volatility, VaR, worst-case stress and recovery,
+yield/income, growth projection, all nine historical stress tests and the allocation X-ray — for the
+analyzed portfolio, without opening the Proposal Builder. It follows the Deep Dive account filter
+(turn accounts on/off and the numbers update). Collapsed by default; same engine and assumptions.
+Also: weighted expense ratio now shows how much of the portfolio isn't checked yet
+(individual stocks and cash count as 0%).
+Files changed: 20-portfolio-analyzer.js, 75-monte-carlo.js, main.css.
+
+## Earlier Dec 7 — liquid vs. illiquid alternatives
 **Alternatives split into three categories** (stress test, Portfolio Analytics, pie charts):
 - **Long-Short Equity** (e.g. QLEIX) — calibrated to the AQR fact sheet (9/30/2026): ~50% net equity
   exposure, ~17% historical volatility. Stress results use QLEIX's actual calendar-year returns where
