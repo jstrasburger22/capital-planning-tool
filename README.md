@@ -1,18 +1,47 @@
 # Capital Planning Advisor Tools — build of Dec 6, 2026
 
 ## Deploy
-Upload/commit **all 19 files** to the site root (same folder), replacing what's there:
+Upload/commit **all 21 files** to the site root (same folder), replacing what's there:
 
     index.html   main.css   ticker-scores.json
     00-api.js  10-core-questionnaire.js  20-portfolio-analyzer.js  30-accounts-deepdive.js
     40-stress-test.js  45-ticker-scores.js  50-single-stock-data.js  60-model-library.js
     65-firm-models-data.js  70-proposal-builder.js  74-market-assumptions.js  75-monte-carlo.js
-    80-client-profiles.js  85-ticker-review.js  88-fund-ideas-data.js  89-fund-ideas.js
+    80-client-profiles.js  85-ticker-review.js  88-fund-ideas-data.js  89-fund-ideas.js  90-planner-tools.js
 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 6, 2026)
+## What's new in this update (Dec 6, 2026 — planner tools)
+All of these are advisor-only and never included in client PDF/HTML exports.
+
+**🧭 Planner Tools (Portfolio Analyzer, bottom — collapsed panel with three tabs)**
+- **Gains & Taxes** — unrealized gain/loss by account and holding from the Cost Basis column (eMoney,
+  ClientWorks). Tax status guessed from the account name (IRA/Roth/401k = tax-advantaged; click to
+  change). Lists tax-loss harvesting candidates in taxable accounts (loss ≥ $500 or ≥ 5%) and flags a
+  wash-sale check when the same holding is in another account.
+- **Concentration** — positions over 10% (red) / 5% (amber), top-10 weight, largest position,
+  individual-stock share, sector/category weights, crypto and leveraged-fund exposure, and holdings
+  duplicated across accounts.
+- **Meeting Notes** — an editable summary (value, risk score vs. tolerance, allocation, top positions,
+  flags, gains, harvest ideas, fund-cost savings, Monte Carlo, closest firm models) with a
+  "Copy for Redtail" button.
+
+**Closest firm models (Risk Alignment)** — once a tolerance is entered, the three firm model sleeves
+closest by published score, with expense ratio and yield.
+
+**🔁 Rebalance Trade List (Proposal Builder)** — every sell and buy (in dollars, same total) to go from
+current to proposed, turnover %, Copy trades and Download CSV.
+
+**Fix: high-scoring stocks no longer treated as crypto.** NVDA, SPCX, PLTR etc. were put in the crypto
+category in the stress test and Monte Carlo just for scoring 93+. Now only holdings labeled crypto, and
+unlabeled/leveraged funds scoring 93+, land there.
+
+Settings (thresholds) are at the top of **90-planner-tools.js**.
+Files changed: index.html, main.css, 20-portfolio-analyzer.js, 30-accounts-deepdive.js,
+75-monte-carlo.js. New file: **90-planner-tools.js** (upload it — 21 files total).
+
+## Earlier Dec 6 changes
 **Light refresh to match capital-planning.com.** Same layout and navy/gold colors; headings now use the
 website's serif (Lora) and body text Work Sans; a short gold bar under the home headline; page titles
 in the website style ("Portfolio *Risk Analyzer*" with a short bar underneath); rounded pill buttons;
@@ -32,6 +61,10 @@ most-active lists; the other 41 on those lists were already scored). Includes AI
 names (MU, SK hynix, CLS, NBIS, IREN, CIFR, WULF, MARA, BE), large caps (MELI, DASH, HSBC, NOK, EA),
 miners (BTG, CDE, HL), airlines, nat-gas producers, micro caps, and leveraged/inverse ETFs (TSLL,
 TSLG, NVD, MSTZ, SNXX, SOXS, KORU at 99; QID 93; RWM 85; SPDN 76).
+
+**Fixed: Single Stock / ETF search for new tickers.** Tickers the lookup service doesn't know yet (ANT,
+the new Bitwise funds, etc.) showed "Could not find data." Any ticker in the verified score list now
+always comes up with its firm score; ANT has its own description like SPCX. Share-class spellings (BRK B, BRKB, BRK/B) find BRK.B; BRK B score aligned to 78.
 
 ## Update of Dec 3, 2026
 **Fixed: most individual stocks scoring 50 on eMoney uploads.** Unknown tickers were sent for scoring

@@ -262,7 +262,11 @@ function inferSubCategory(h) {
   if (t.includes('real estate') || t.includes('reit') || ['VNQ','XLRE','IYR','SCHH'].includes(tk)) return 'Real Estate';
   if (t.includes('commodity') || t.includes('gold') || t.includes('silver') ||
       ['GLD','IAU','SLV','PDBC','GSG','DJP','USO'].includes(tk))             return 'Commodities & Real Assets';
-  if (t.includes('crypto') || t.includes('bitcoin') || s >= 93)              return 'Crypto / Digital Assets';
+  // Crypto: labeled as crypto, or a very high score on something that isn't an individual stock
+  // (leveraged/inverse funds, unlabeled holdings). Stocks like NVDA or SPCX stay equities.
+  const isStockLike = /stock|adr|\b(large|mid|small|micro|mega)\b|value|growth|blend|equity/.test(t) || !!h.sector;
+  if (/crypto|bitcoin|ether\b|ethereum|solana|\bxrp\b|dogecoin|chainlink|avalanche|hyperliquid|digital asset/.test(txt) ||
+      (s >= 93 && !isStockLike))                                             return 'Crypto / Digital Assets';
 
   // Covered call / income equity
   if (t.includes('covered call') || t.includes('income') ||

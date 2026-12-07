@@ -20,6 +20,7 @@ const MC_SEED  = 20261201;
 let _mcState = { start: null, startEdited: false, withdraw: null, withdrawEdited: false, years: 30, delay: 0, inflation: MARKET_ASSUMPTIONS.inflation, fee: 1.0 };
 let _mcZ = null, _mcZYears = 0;      // cached standard-normal draws [path][year]
 let _mcTimer = null;
+let _mcLast = null;           // plain-text summary for Meeting Notes
 
 // ── Random numbers (seeded, repeatable) ──
 function _mcRng(seed) {
@@ -255,6 +256,7 @@ function mcRenderResults() {
     headline = `Withdrawing <strong>${_mc$(inp.withdraw)}</strong> a year (rising with inflation), the money lasted ${inp.years} years in <strong>${Math.round(s0.res.success * 100)}%</strong> of simulated markets with the ${s0.label.toLowerCase()}.`;
   }
 
+  _mcLast = 'Monte Carlo: ' + headline.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
   out.innerHTML = `
     <div class="mc-headline">${headline} <span class="mc-rate">Starting withdrawal rate: ${rate.toFixed(1)}%</span></div>
     <div class="mc-grid${sides.length === 1 ? ' one' : ''}">${sides.map(col).join('')}</div>

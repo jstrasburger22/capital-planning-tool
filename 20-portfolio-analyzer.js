@@ -104,6 +104,8 @@ function parseCSVLocally(csvText) {
   const iMV     = col(['market value','market_value','mkt value','value','amount']);
   const iSectorRaw = col(['sector']);
   const iSector = iSectorRaw !== iClass ? iSectorRaw : -1;   // eMoney: separate Sector column
+  const iCostRaw = col(['cost basis','total cost','cost_basis','adjusted cost','cost']);
+  const iCost   = (iCostRaw !== iMV && iCostRaw !== iName) ? iCostRaw : -1;
 
   if (iMV === -1 && iTicker === -1) return null; // can't do anything useful
 
@@ -122,6 +124,8 @@ function parseCSVLocally(csvText) {
     const mvRaw     = iMV     >= 0 ? (cells[iMV]     || '').replace(/^"|"$/g,'').replace(/[$,]/g,'').trim() : '0';
     const mv        = parseFloat(mvRaw) || 0;
     const sector    = iSector >= 0 ? (cells[iSector] || '').replace(/^"|"$/g,'').trim() : '';
+    const costRaw   = iCost >= 0 ? (cells[iCost] || '').replace(/^"|"$/g,'').replace(/[$,]/g,'').replace(/^\((.*)\)$/,'-$1').trim() : '';
+    const costBasis = costRaw !== '' && !isNaN(parseFloat(costRaw)) && parseFloat(costRaw) > 0 ? parseFloat(costRaw) : null;
 
     if (!ticker && !rawName && mv === 0) continue;
 
@@ -149,6 +153,7 @@ function parseCSVLocally(csvText) {
       _needsScore: score === null,
       _src: known ? r.src : undefined,
       sector: sector && !/^(na|n\/a|none|unclassified)$/i.test(sector) ? sector : undefined,
+      cost_basis: costBasis,
     };
     applyHoldingOverride(holding);
     accountMap[acctName].push(holding);
@@ -658,8 +663,17 @@ risk_level values: "Low Risk" (0–25) | "Conservative" (26–40) | "Moderate" (
 async function searchStock() {
   if (typeof _tickerDataReady !== 'undefined') await _tickerDataReady;
   const raw    = document.getElementById('stock-ticker-input').value.trim().toUpperCase();
-  const ticker = raw.replace(/[^A-Z0-9.]/g, '');
+  let ticker   = raw.replace(/[^A-Z0-9.]/g, '');
   if (!ticker) return;
+  // Share-class spellings: "BRK B", "BRK/B", "BRK-B", "BRKB" → the form our list uses ("BRK.B")
+  if (TICKER_SCORES[ticker] === undefined) {
+    const parts = raw.split(/[\s\/\-.]+/).filter(Boolean);
+    const cands = [];
+    if (parts.length === 2 && parts[1].length === 1) cands.push(parts[0] + '.' + parts[1], parts[0] + ' ' + parts[1]);
+    if (/^[A-Z]{3,4}[AB]$/.test(ticker)) cands.push(ticker.slice(0, -1) + '.' + ticker.slice(-1), ticker.slice(0, -1) + ' ' + ticker.slice(-1));
+    const hit = cands.find(c => TICKER_SCORES[c] !== undefined);
+    if (hit) ticker = hit.replace(' ', '.') in TICKER_SCORES ? hit.replace(' ', '.') : hit;
+  }
 
   document.getElementById('stock-analyzing').style.display = 'block';
   document.getElementById('stock-results').style.display   = 'none';
@@ -674,6 +688,10 @@ async function searchStock() {
         expense_ratio: 'N/A', dividend_yield: '0%', aum: '~$1.6T market cap',
         description: 'SpaceX designs, manufactures, and launches rockets and spacecraft, operates the Starlink satellite internet network, and develops AI through its xAI/Grok platform. IPO\'d on Nasdaq on June 12, 2026 at $135/share — the largest IPO in history.',
         analysis: 'SpaceX carries extreme volatility with a beta near 6 and daily price swings averaging 8%+. It is a single-stock concentration play on space infrastructure, satellite internet, and AI — appropriate only for aggressive growth allocations. The dual-class share structure gives public shareholders economic exposure but minimal voting rights.' },
+      ANT:  { name: 'Anthropic, PBC (Class A)', type: 'Large Cap Stock',
+        expense_ratio: 'N/A', dividend_yield: '0%', aum: 'Mega cap',
+        description: 'Anthropic, PBC is an AI research and products company that develops the Claude family of AI models. Its Class A shares trade on Nasdaq under ANT following its 2026 IPO.',
+        analysis: 'ANT is a newly public, single-stock position with a short trading history and large daily price swings. It is a concentrated bet on AI model development and adoption, with heavy ongoing spending on computing. Appropriate only as a small position within aggressive growth allocations.' },
       PURR: { name: 'Hyperliquid Strategies Inc.', type: 'Small Cap Stock',
         expense_ratio: 'N/A', dividend_yield: '0%', aum: 'Small cap',
         description: 'Hyperliquid Strategies (Nasdaq: PURR) is a digital asset treasury company that accumulates and stakes HYPE, the native token of the Hyperliquid decentralized exchange blockchain. Incorporated in 2025, added to the Russell 2000 in 2026.',
@@ -724,6 +742,22 @@ async function searchStock() {
       return;
     }
 
+    // ── Local fallback: a ticker in the verified table always gets a result, even if the lookup can't answer ──
+    const _appr = (typeof _approvedTickers !== 'undefined' && _approvedTickers[ticker] && typeof _approvedTickers[ticker] === 'object') ? _approvedTickers[ticker] : null;
+    const localKnown = (typeof HOLDING_OVERRIDES !== 'undefined' && HOLDING_OVERRIDES[ticker])
+                    || (_appr && _appr.name ? { name: _appr.name, type: _appr.type || 'Security' } : null);
+    const renderLocal = () => {
+      const sc = TICKER_SCORES[ticker];
+      renderStockResult({
+        ticker, name: (localKnown && localKnown.name) || ticker, type: (localKnown && localKnown.type) || 'Security',
+        risk_score: sc, risk_level: riskLevelLabel(sc),
+        expense_ratio: '—', dividend_yield: '—', aum: '—',
+        description: 'Detailed fund/company data isn\'t available for this ticker right now. The risk score comes from the firm\'s verified score list.',
+        analysis: 'Score is from the verified table (Advisor Tools → Ticker Review). Check the fund company or ClientWorks for current details.',
+        _src: 'table',
+      });
+    };
+
     // ── AI PATH: everything else ──
     const securityType = classifyTickerType(ticker);
     const prompt = buildStockPrompt(ticker, securityType, knownScore);
@@ -747,9 +781,16 @@ async function searchStock() {
     if (data.error) throw new Error(data.error.message || 'API error');
     const txt  = (data.content || []).filter(b => b.type === 'text').map(b => b.text || '').join('').replace(/```json|```/g, '').trim();
     const match = txt.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error('No JSON returned. Response: ' + txt.slice(0,100));
+    if (!match) {
+      if (TICKER_SCORES[ticker] !== undefined) { renderLocal(); return; }
+      throw new Error('No JSON returned. Response: ' + txt.slice(0,100));
+    }
 
-    let parsed = JSON.parse(match[0]);
+    let parsed;
+    try { parsed = JSON.parse(match[0]); }
+    catch (e) { if (TICKER_SCORES[ticker] !== undefined) { renderLocal(); return; } throw e; }
+    // Our own name/type win for tickers we know (avoids a look-alike company being returned)
+    if (localKnown) { parsed.name = localKnown.name; parsed.type = localKnown.type; }
 
     // Same resolver as the portfolio analyzer: verified table → firm rules → AI estimate
     const rs = resolveHoldingScore({ ticker, name: parsed.name, type: parsed.type, risk_score: parsed.risk_score });
@@ -764,6 +805,16 @@ async function searchStock() {
 
     renderStockResult(parsed);
   } catch(e) {
+    if (TICKER_SCORES[ticker] !== undefined) {
+      const ap = (typeof _approvedTickers !== 'undefined' && _approvedTickers[ticker] && typeof _approvedTickers[ticker] === 'object') ? _approvedTickers[ticker] : {};
+      const lk = (typeof HOLDING_OVERRIDES !== 'undefined' && HOLDING_OVERRIDES[ticker]) || (ap.name ? ap : {});
+      const sc = TICKER_SCORES[ticker];
+      renderStockResult({ ticker, name: lk.name || ticker, type: lk.type || 'Security', risk_score: sc, risk_level: riskLevelLabel(sc),
+        expense_ratio: '—', dividend_yield: '—', aum: '—',
+        description: 'Detailed fund/company data isn\'t available for this ticker right now. The risk score comes from the firm\'s verified score list.',
+        analysis: 'Score is from the verified table (Advisor Tools → Ticker Review). Check the fund company or ClientWorks for current details.', _src: 'table' });
+      return;
+    }
     document.getElementById('stock-analyzing').style.display = 'none';
     alert('Could not find data for ' + ticker + '. Please check the ticker symbol and try again.');
   }
@@ -1031,7 +1082,8 @@ function renderPortfolio(data) {
     <div class="disclaimer"><strong>Disclosure:</strong> This portfolio risk analysis is generated using automated analytical tools and is for informational and advisor discussion purposes only. It does not constitute a formal suitability determination, investment advice, or guarantee of future results. Risk scores are estimates based on general characteristics of identified holdings. Securities and advisory services offered through LPL Financial, Member FINRA/SIPC. Capital Planning Wealth Management and LPL Financial are separate entities.</div>
     <!-- Score Check — advisor-only, kept at the very bottom, collapsed, and left out of exports -->
     <div id="az-score-check" class="pb-no-export" style="margin-top:28px"></div>
-    <div id="az-fund-ideas" class="pb-no-export"></div>`;
+    <div id="az-fund-ideas" class="pb-no-export"></div>
+    <div id="az-planner" class="pb-no-export"></div>`;
 
   recalcPortfolio();
 }
