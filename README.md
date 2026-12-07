@@ -20,6 +20,19 @@ slightly rounder cards. No changes to scoring, calculations or saved data.
 
 Files changed: index.html, main.css, and font names in the .js files (all files — re-upload all).
 
+**Added ANT (Anthropic, PBC — recent Nasdaq IPO) at 95**, next to SPCX (SpaceX, 96) in the verified table.
+
+**Added the Bitwise ETF lineup** (verified table, with names/types): ETHW 97, BSOL 98, XRP 98, BWOW 99,
+CLNK 98, BAVA 98, NRR 98, BHYP 99, BITQ 97, OWNB 96, BITC 85, BPRO 82. BITB stays 95; BITW raised
+92 → 96 (a mostly-bitcoin 10-coin index shouldn't score below spot bitcoin). Bitwise's filed altcoin
+"strategy" ETFs (AAVE, SUI, TAO, ZEC…) aren't included — tickers not confirmed as trading yet.
+
+**Added 43 trending / most-active names** (from Yahoo Finance and StockAnalysis trending and
+most-active lists; the other 41 on those lists were already scored). Includes AI/semis and data-center
+names (MU, SK hynix, CLS, NBIS, IREN, CIFR, WULF, MARA, BE), large caps (MELI, DASH, HSBC, NOK, EA),
+miners (BTG, CDE, HL), airlines, nat-gas producers, micro caps, and leveraged/inverse ETFs (TSLL,
+TSLG, NVD, MSTZ, SNXX, SOXS, KORU at 99; QID 93; RWM 85; SPDN 76).
+
 ## Update of Dec 3, 2026
 **Fixed: most individual stocks scoring 50 on eMoney uploads.** Unknown tickers were sent for scoring
 40 at a time with too little room for the reply; long company names cut the reply off and the whole

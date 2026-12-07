@@ -63,7 +63,7 @@ const TICKER_SCORES = {
   GDX:82,GDXJ:88,RING:84,
   PDBC:72,DJP:70,COMT:70,GSG:72,BCI:68,
   USO:85,UNG:90,
-  IBIT:95,FBTC:95,GBTC:95,ETHE:93,BITB:95,BITW:92,BITO:88,BTCO:95,
+  IBIT:95,FBTC:95,GBTC:95,ETHE:93,BITB:95,BITW:96,BITO:88,BTCO:95,
   ARKK:93,ARKG:93,ARKW:92,ARKF:90,ARKE:91,ARKX:88,
   BOTZ:88,AIQ:86,ROBO:86,
   HACK:82,CIBR:82,BUG:82,
@@ -649,6 +649,73 @@ const TICKER_SCORES = {
   SPCH:99,   // Leverage Shares 2x Long SPCX
   SSPC:99,   // Leverage Shares 2x Short SPCX (inverse, same risk)
   SPCF:99,   // ProShares Ultra SpaceX
+
+  // ── Anthropic (ANT) — Anthropic, PBC Class A, recent Nasdaq IPO (2026) ──
+  // Newly public, no long trading history, large daily swings (e.g. -8.9% on Nov 20, 2026).
+  // Scored 95 — mega-cap but extreme early-trading volatility; one notch below SPCX.
+  ANT:95,
+
+  // ── Bitwise ETF lineup (verified listed funds, Dec 2026; BITB 95 / BITW 96 above) ──
+  ETHW:97,   // Bitwise Ethereum ETF — spot ether
+  BSOL:98,   // Bitwise Solana Staking ETF — spot SOL + staking
+  XRP:98,    // Bitwise XRP ETF — spot XRP
+  BWOW:99,   // Bitwise Dogecoin ETF — spot DOGE
+  CLNK:98,   // Bitwise Chainlink ETF — spot LINK
+  BAVA:98,   // Bitwise Avalanche ETF — spot AVAX
+  NRR:98,    // Bitwise NEAR ETF — spot NEAR
+  BHYP:99,   // Bitwise Hyperliquid ETF — spot HYPE + staking (launched 2026)
+  BITQ:97,   // Bitwise Crypto Industry Innovators ETF — crypto miners/exchanges/equities
+  OWNB:96,   // Bitwise Bitcoin Standard Corporations ETF — companies holding bitcoin treasuries
+  BITC:85,   // Bitwise Trendwise Bitcoin & Treasuries Rotation — rotates to Treasuries in downtrends
+  BPRO:82,   // Bitwise Proficio Currency Debasement ETF — active blend of gold, miners, precious metals, bitcoin
+
+  // ── Trending / most-active names (Yahoo Finance + StockAnalysis lists, late Oct 2026) ──
+  // AI / semis / data centers
+  MU:92,     // Micron — memory, very cyclical
+  SKHY:92,   // SK hynix (US listing) — memory
+  RMBS:90,   // Rambus — memory interface chips
+  CLS:94,    // Celestica — AI hardware/EMS, high momentum
+  NBIS:97,   // Nebius Group — AI cloud, extreme volatility
+  IREN:98,   // IREN — bitcoin miner turned AI data centers
+  CIFR:98,   // Cipher Digital (formerly Cipher Mining) — miner/AI hosting
+  WULF:98,   // TeraWulf — miner/AI hosting
+  MARA:98,   // MARA Holdings — bitcoin miner
+  BE:97,     // Bloom Energy — fuel cells for data centers, very volatile
+  PLUG:99,   // Plug Power — hydrogen, distressed/very volatile
+  SOUN:98,   // SoundHound AI — speculative small/mid cap
+  ONDS:98,   // Ondas Holdings — drones/defense tech small cap
+  PATH:92,   // UiPath — automation software
+  DVLT:99,   // Datavault AI — micro cap
+  SPRC:99,   // SciSparc — micro cap
+  // Large / mid caps
+  MELI:88,   // MercadoLibre — LatAm e-commerce/fintech
+  DASH:88,   // DoorDash
+  EA:74,     // Electronic Arts — take-private pending, low volatility
+  NOK:80,    // Nokia (ADR)
+  HSBC:76,   // HSBC (ADR) — large bank
+  XP:88,     // XP Inc. — Brazil brokerage
+  DOCS:88,   // Doximity
+  DV:90,     // DoubleVerify
+  SGRY:88,   // Surgery Partners
+  WHR:86,    // Whirlpool — leveraged consumer cyclical
+  JBLU:92,   // JetBlue — airline, weak balance sheet
+  AAL:92,    // American Airlines — airline, high leverage
+  EQT:82,    // EQT — natural gas producer
+  RRC:84,    // Range Resources — natural gas producer
+  BTG:88,    // B2Gold — gold miner
+  CDE:94,    // Coeur Mining — silver/gold miner
+  HL:94,     // Hecla Mining — silver miner
+  // Leveraged / inverse ETFs
+  NVD:99,    // GraniteShares 2x Short NVDA
+  TSLL:99,   // Direxion Daily TSLA Bull 2X
+  TSLG:99,   // Leverage Shares 2X Long TSLA
+  MSTZ:99,   // T-Rex 2X Inverse MSTR
+  SNXX:99,   // Tradr 2X Long SNDK
+  SOXS:99,   // Direxion Daily Semiconductor Bear 3X
+  KORU:99,   // Direxion Daily South Korea Bull 3X
+  QID:93,    // ProShares UltraShort QQQ (2x inverse)
+  RWM:85,    // ProShares Short Russell2000 (1x inverse)
+  SPDN:76,   // Direxion Daily S&P 500 Bear 1X
 
   // ── CoreWeave (CRWV) — IPO'd Mar 2025, AI GPU cloud computing ──
   // Heavy NVDA customer concentration, deeply unprofitable, high capex. Score: 96
