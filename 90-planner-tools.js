@@ -200,7 +200,7 @@ function _plNotesHTML() {
   return `<textarea id="pl-notes" class="pl-notes" spellcheck="true">${_plEsc(_plNotesText())}</textarea>
     <div class="pl-actions"><button class="row-act-btn pl-btn" onclick="plCopyNotes()">📋 Copy for Redtail</button>
     <button class="row-act-btn pl-btn" onclick="document.getElementById('pl-notes').value=_plNotesText()">↻ Refresh</button></div>
-    <div class="pl-note">Edit freely before copying — add next steps and anything discussed. Pulls from the analysis, Risk Alignment, Gains &amp; Taxes, Concentration, Fund Ideas and the Monte Carlo (if run in the Proposal Builder).</div>`;
+    <div class="pl-note">Edit freely before copying — add next steps and anything discussed. Pulls from the analysis, Risk Alignment, Gains &amp; Taxes, Concentration, Fund Ideas and Portfolio Analytics (if the Proposal Builder has been run).</div>`;
 }
 function plCopyNotes() {
   const ta = document.getElementById('pl-notes'); if (!ta) return;

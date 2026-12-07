@@ -1,4 +1,4 @@
-# Capital Planning Advisor Tools — build of Dec 6, 2026
+# Capital Planning Advisor Tools — build of Dec 7, 2026
 
 ## Deploy
 Upload/commit **all 21 files** to the site root (same folder), replacing what's there:
@@ -12,7 +12,25 @@ Upload/commit **all 21 files** to the site root (same folder), replacing what's 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 6, 2026 — planner tools)
+## What's new in this update (Dec 7, 2026)
+**Monte Carlo replaced by Portfolio Analytics (Proposal Builder, step 3).** Retirement-income
+projections now happen in eMoney; this view gives the investment side, current vs. proposed:
+- **Expected return after fees** (big numbers up top) — the compound growth rate to enter in eMoney,
+  plus before-fees and after-inflation figures, and a **Copy for eMoney** button.
+- **Key metrics:** yield and income, years to double, risk score, volatility, chance of a losing year,
+  1-year range, bad-year loss (VaR 95%), average of worst years (CVaR), worst historical stress and
+  estimated recovery time, Sharpe, Sortino, beta to the S&P 500, correlation to stocks/bonds,
+  diversification benefit, effective positions, weighted expense ratio. Better side shown in green.
+- **Growth of $X over N years** (after fees, no withdrawals) with poor / typical / strong outcomes.
+- **Historical stress tests** — all nine Stress Test scenarios side by side, in % and dollars.
+- **Allocation X-ray** — asset groups and categories, current vs. proposed, with changes.
+Inputs: amount, projection years, fees, inflation. Assumptions (now with a yield per asset class and
+the cash rate for Sharpe) are in 74-market-assumptions.js. Included in proposal exports with a
+hypothetical-results disclosure; the eMoney copy bar is advisor-only.
+File name stays 75-monte-carlo.js so the upload simply replaces it.
+Files changed: 74-market-assumptions.js, 75-monte-carlo.js, 90-planner-tools.js, main.css.
+
+## Update of Dec 6, 2026 — planner tools
 All of these are advisor-only and never included in client PDF/HTML exports.
 
 **🧭 Planner Tools (Portfolio Analyzer, bottom — collapsed panel with three tabs)**

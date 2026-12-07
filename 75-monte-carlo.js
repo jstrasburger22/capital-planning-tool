@@ -1,28 +1,29 @@
 /* ═══════════════════════════════════════════════════════════
-   Capital Planning Wealth Management — Monte Carlo (retirement income), Proposal Builder
+   Capital Planning Wealth Management — Portfolio Analytics (Proposal Builder)
+   Current vs. proposed: expected return (for eMoney), risk metrics, historical
+   stress tests, allocation X-ray and a growth projection.
+   (File keeps its old name, 75-monte-carlo.js, so the GitHub upload just replaces it.)
    Load order matters: files share one global scope and are loaded
    in numeric order by index.html.
    ═══════════════════════════════════════════════════════════ */
 
 // ══════════════════════════════════════════════════════════════════════
-// MONTE CARLO — "Will the money last?" for the current vs. proposed portfolio
-//
-// • Each portfolio's holdings are mapped to the stress-test asset categories,
-//   then combined with MARKET_ASSUMPTIONS (74-market-assumptions.js) into an
-//   expected return and volatility (correlation-aware).
-// • 10,000 hypothetical 1-year-step market paths; withdrawals taken at the start
-//   of each year and grown with inflation; fees deducted every year.
-// • Both portfolios run against the SAME random market paths (fair comparison),
-//   and a fixed seed means the same inputs always give the same answer.
+// HOW IT WORKS
+// • Every holding is mapped to the stress-test asset categories (inferSubCategory).
+// • MARKET_ASSUMPTIONS (74-market-assumptions.js) give each category a long-term
+//   return, volatility, yield and correlation family → portfolio-level figures.
+// • 10,000 simulated years / paths (fixed seed, same draws for both portfolios) give
+//   the distribution figures: losing-year odds, 1-year range, VaR, Sortino, projection.
+// • Historical stress figures use the same scenario impacts as the Stress Test tab.
 // ══════════════════════════════════════════════════════════════════════
 const MC_PATHS = 10000;
 const MC_SEED  = 20261201;
-let _mcState = { start: null, startEdited: false, withdraw: null, withdrawEdited: false, years: 30, delay: 0, inflation: MARKET_ASSUMPTIONS.inflation, fee: 1.0 };
-let _mcZ = null, _mcZYears = 0;      // cached standard-normal draws [path][year]
+let _paState = { amount: null, amountEdited: false, years: 10, fee: 1.0, inflation: MARKET_ASSUMPTIONS.inflation };
+let _mcZ = null, _mcZYears = 0;
 let _mcTimer = null;
 let _mcLast = null;           // plain-text summary for Meeting Notes
 
-// ── Random numbers (seeded, repeatable) ──
+// ── Seeded random numbers ──
 function _mcRng(seed) {
   let a = seed >>> 0;
   return function () {
@@ -39,10 +40,8 @@ function _mcNormals(years) {
   for (let p = 0; p < MC_PATHS; p++) {
     const row = new Float64Array(years);
     for (let y = 0; y < years; y += 2) {
-      let u = 0, v = 0;
-      while (u === 0) u = rnd();
-      v = rnd();
-      const r = Math.sqrt(-2 * Math.log(u)), th = 2 * Math.PI * v;
+      let u = 0; while (u === 0) u = rnd();
+      const v = rnd(), r = Math.sqrt(-2 * Math.log(u)), th = 2 * Math.PI * v;
       row[y] = r * Math.cos(th);
       if (y + 1 < years) row[y + 1] = r * Math.sin(th);
     }
@@ -52,7 +51,7 @@ function _mcNormals(years) {
   return Z;
 }
 
-// ── Portfolio → category weights → expected return & volatility ──
+// ── Holdings → category weights ──
 function _mcCategoryWeights(items) {            // items: [{ h, w }]
   const cats = {}; let tot = 0;
   items.forEach(({ h, w }) => {
@@ -72,19 +71,35 @@ function _mcCorr(a, b) {
   return (CORRELATIONS[ga] && CORRELATIONS[ga][gb] !== undefined) ? CORRELATIONS[ga][gb]
        : (CORRELATIONS[gb] && CORRELATIONS[gb][ga] !== undefined) ? CORRELATIONS[gb][ga] : 0;
 }
-function mcPortfolioStats(cats) {
-  const keys = Object.keys(cats);
-  let mu = 0, v = 0;
-  keys.forEach(i => { mu += cats[i] * MARKET_ASSUMPTIONS.classes[i].ret / 100; });
-  keys.forEach(i => keys.forEach(j => {
-    v += cats[i] * cats[j] * _mcCorr(i, j) * (MARKET_ASSUMPTIONS.classes[i].vol / 100) * (MARKET_ASSUMPTIONS.classes[j].vol / 100);
-  }));
-  return { mu, sigma: Math.sqrt(Math.max(v, 0)) };
+function _mcCov(i, j) {
+  const A = MARKET_ASSUMPTIONS.classes;
+  return _mcCorr(i, j) * (A[i].vol / 100) * (A[j].vol / 100);
 }
+function mcPortfolioStats(cats) {
+  const A = MARKET_ASSUMPTIONS.classes, keys = Object.keys(cats);
+  let mu = 0, v = 0, wvol = 0, yld = 0, covLC = 0, covIG = 0;
+  keys.forEach(i => {
+    mu += cats[i] * A[i].ret / 100; wvol += cats[i] * A[i].vol / 100; yld += cats[i] * (A[i].yld || 0) / 100;
+    covLC += cats[i] * _mcCov(i, 'US Large Cap Equity'); covIG += cats[i] * _mcCov(i, 'Investment Grade Bonds');
+  });
+  keys.forEach(i => keys.forEach(j => { v += cats[i] * cats[j] * _mcCov(i, j); }));
+  const sigma = Math.sqrt(Math.max(v, 0));
+  const sLC = A['US Large Cap Equity'].vol / 100, sIG = A['Investment Grade Bonds'].vol / 100;
+  return {
+    mu, sigma, yld,
+    geo: mu - sigma * sigma / 2,                     // compound (geometric) return — what a planning growth rate means
+    beta: covLC / (sLC * sLC),
+    corrStocks: sigma ? covLC / (sigma * sLC) : 0,
+    corrBonds: sigma ? covIG / (sigma * sIG) : 0,
+    divRatio: sigma ? wvol / sigma : 1,
+  };
+}
+
+// ── Items for each side ──
 function _mcCurrentItems() {
   const c = _pbState.current;
   if (!c) return null;
-  return (c.accounts || []).flatMap(a => (a.holdings || []).map(h => ({ h, w: parseFloat(h.market_value) || 0 })));
+  return (c.accounts || []).flatMap(a => (a.holdings || []).filter(h => !h._excluded).map(h => ({ h, w: parseFloat(h.market_value) || 0 })));
 }
 function _mcProposedItems() {
   const totalW = _pbState.sleeves.reduce((s, x) => s + (parseFloat(x.weight) || 0), 0);
@@ -98,56 +113,112 @@ function _mcProposedItems() {
   return out;
 }
 
-// ── The simulation ──
-function mcSimulate(stats, inp) {
-  const Y = inp.years, Z = _mcNormals(Y);
+// ── Distribution figures from the simulation ──
+function _paDistribution(stats, inp) {
+  const Y = inp.years, Z = _mcNormals(Math.max(Y, 1));
   const s2 = Math.log(1 + (stats.sigma * stats.sigma) / ((1 + stats.mu) * (1 + stats.mu)));
   const m = Math.log(1 + stats.mu) - s2 / 2, s = Math.sqrt(s2);
-  const fee = inp.fee / 100, infl = inp.inflation / 100;
-  const cols = Array.from({ length: Y }, () => new Float64Array(MC_PATHS));
-  const lasted = new Float64Array(MC_PATHS);
-  let success = 0;
+  const fee = inp.fee / 100, rf = MARKET_ASSUMPTIONS.riskFree / 100;
+  // one-year returns (first year of each path)
+  const r1 = new Float64Array(MC_PATHS);
+  let neg = 0, down2 = 0;
   for (let p = 0; p < MC_PATHS; p++) {
-    let v = inp.start, alive = true, yrs = Y;
-    for (let y = 0; y < Y; y++) {
-      if (alive) {
-        if (y >= inp.delay) v -= inp.withdraw * Math.pow(1 + infl, y);
-        if (v <= 0) { v = 0; alive = false; yrs = y; }
-        else v *= Math.exp(m + s * Z[p][y]) * (1 - fee);
-      }
-      cols[y][p] = v / Math.pow(1 + infl, y + 1);          // today's dollars
-    }
-    lasted[p] = yrs;
-    if (alive) success++;
+    const r = Math.exp(m + s * Z[p][0]) * (1 - fee) - 1;
+    r1[p] = r; if (r < 0) neg++;
+    const d = Math.min(0, r - rf); down2 += d * d;
   }
-  const pct = (arr, q) => arr[Math.min(arr.length - 1, Math.max(0, Math.floor(q * (arr.length - 1))))];
-  const bands = cols.map(col => { const a = Array.from(col).sort((x, y) => x - y); return { p10: pct(a, .10), p25: pct(a, .25), p50: pct(a, .5), p75: pct(a, .75), p90: pct(a, .90) }; });
-  const ls = Array.from(lasted).sort((x, y) => x - y);
-  return { success: success / MC_PATHS, bands, endMedian: bands[Y - 1].p50, endP10: bands[Y - 1].p10, lasts90: pct(ls, .10) };
+  const sorted = Array.from(r1).sort((a, b) => a - b);
+  const q = x => sorted[Math.min(MC_PATHS - 1, Math.max(0, Math.floor(x * (MC_PATHS - 1))))];
+  const var95 = q(0.05);
+  const tail = sorted.slice(0, Math.max(1, Math.floor(MC_PATHS * 0.05)));
+  const cvar95 = tail.reduce((a, b) => a + b, 0) / tail.length;
+  const downDev = Math.sqrt(down2 / MC_PATHS);
+  // multi-year growth paths (no withdrawals)
+  const cols = Array.from({ length: Y }, () => new Float64Array(MC_PATHS));
+  let below = 0;
+  for (let p = 0; p < MC_PATHS; p++) {
+    let v = inp.amount;
+    for (let y = 0; y < Y; y++) { v *= Math.exp(m + s * Z[p][y]) * (1 - fee); cols[y][p] = v; }
+    if (v < inp.amount) below++;
+  }
+  const bands = cols.map(col => {
+    const a = Array.from(col).sort((x, y) => x - y);
+    const pq = x => a[Math.min(a.length - 1, Math.max(0, Math.floor(x * (a.length - 1))))];
+    return { p10: pq(.10), p25: pq(.25), p50: pq(.5), p75: pq(.75), p90: pq(.90) };
+  });
+  return {
+    pLoss: neg / MC_PATHS, p5: q(0.05), p95: q(0.95), var95, cvar95,
+    sortino: downDev ? (stats.mu - fee - rf) / downDev : 0,
+    bands, pBelowStart: below / MC_PATHS,
+  };
 }
 
-// ── UI ──
-function _mcNum(v) { return parseFloat(String(v).replace(/[^0-9.\-]/g, '')); }
-function _mc$(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
-function _mcDefaults() {
-  const c = _pbState.current;
-  if (!_mcState.startEdited) _mcState.start = c ? Math.round(c.total_value) : (_mcState.start || 1000000);
-  if (!_mcState.withdrawEdited) {
-    let w = null;
-    if (typeof _stDistAmount !== 'undefined' && _stDistAmount) {
-      const amt = _mcNum(_stDistAmount);
-      if (amt > 0) w = (typeof _stDistFreq !== 'undefined' && _stDistFreq === 'monthly') ? amt * 12 : amt;
-    }
-    _mcState.withdraw = Math.round(w || (_mcState.start || 0) * 0.04);
-  }
+// ── Historical stress (same impacts as the Stress Test tab) ──
+function _paStress(cats) {
+  const out = [];
+  Object.entries(STRESS_SCENARIOS).forEach(([k, sc]) => {
+    let r = 0;
+    Object.entries(cats).forEach(([c, w]) => {
+      const imp = sc.impacts[c] ?? sc.impacts['Other'] ?? -25;
+      r += w * imp;
+    });
+    out.push({ k, label: sc.label, period: sc.period, r, bull: k.startsWith('bull') });
+  });
+  return out;
 }
+
+// ── Expense ratio & yield where we have real numbers ──
+function _paProposedFundFacts() {
+  const totalW = _pbState.sleeves.reduce((s, x) => s + (parseFloat(x.weight) || 0), 0);
+  let er = 0, erW = 0, y = 0, yW = 0;
+  _pbState.sleeves.forEach(sl => {
+    const w = (parseFloat(sl.weight) || 0) / (totalW || 1);
+    const e = parseFloat(sl.published_exp_ratio), yy = parseFloat(sl.published_yield);
+    if (!isNaN(e)) { er += w * e; erW += w; }
+    if (!isNaN(yy)) { y += w * yy; yW += w; }
+  });
+  return { er: erW >= 0.6 ? er / erW : null, yld: yW >= 0.6 ? y / yW : null };
+}
+function _paCurrentExpRatio() {
+  const items = _mcCurrentItems(); if (!items) return null;
+  const fi = {};
+  if (typeof _fiState !== 'undefined' && _fiState.rows) _fiState.rows.forEach(r => { if (r.er && r.er.v !== null) fi[r.f.ticker] = r.er.v; if (r.isStock) fi[r.f.ticker] = 0; });
+  let tot = 0, cov = 0, wer = 0;
+  items.forEach(({ h, w }) => {
+    tot += w;
+    const t = (h.ticker || '').toUpperCase();
+    let e = (typeof FUND_EXPENSE_RATIOS !== 'undefined' && FUND_EXPENSE_RATIOS[t] !== undefined) ? FUND_EXPENSE_RATIOS[t] : fi[t];
+    if (e === undefined && (assetBucket(h) === 'Cash' || /stock|adr/i.test(h.type || '') || h.sector)) e = 0;
+    if (e !== undefined) { cov += w; wer += w * e; }
+  });
+  return tot && cov / tot >= 0.6 ? wer / cov : null;
+}
+
+// ── X-ray groups ──
+const PA_GROUPS = [
+  ['US Stocks',      ['US Large Cap Equity', 'US Mid Cap', 'US Small Cap', 'Equity Income / Options'], '#1b2b3a'],
+  ['Intl Stocks',    ['International Developed', 'Emerging Markets'], '#5a6f88'],
+  ['Bonds',          ['Investment Grade Bonds', 'US Treasuries', 'Long-Term Treasuries', 'Municipal Bonds', 'International Bonds', 'High Yield Bonds'], '#b8893a'],
+  ['Cash & CDs',     ['Cash & Money Market', 'CDs'], '#a9b8c9'],
+  ['Balanced',       ['Balanced / Target Date'], '#8a9a5b'],
+  ['Real Assets',    ['Real Estate', 'Commodities & Real Assets'], '#a0522d'],
+  ['Alternatives',   ['Structured Notes', 'Annuities', 'Crypto / Digital Assets', 'Other'], '#7b6aa8'],
+];
+function _paGroupWeights(cats) {
+  return PA_GROUPS.map(([g, list, col]) => ({ g, col, w: list.reduce((s, c) => s + (cats[c] || 0), 0) }));
+}
+
+// ── Formatting ──
+function _mcNum(v) { return parseFloat(String(v).replace(/[^0-9.\-]/g, '')); }
+function _mc$(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+const _paP = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const _paSP = (x, d = 1) => (x >= 0 ? '+' : '') + (x * 100).toFixed(d) + '%';
 
 function mcOnInput(field, el) {
   const v = _mcNum(el.value);
   if (isNaN(v)) return;
-  _mcState[field] = v;
-  if (field === 'start') _mcState.startEdited = true;
-  if (field === 'withdraw') _mcState.withdrawEdited = true;
+  _paState[field] = v;
+  if (field === 'amount') _paState.amountEdited = true;
   clearTimeout(_mcTimer);
   _mcTimer = setTimeout(mcRenderResults, 250);
 }
@@ -157,130 +228,244 @@ function mcRender() {
   if (!wrap) return;
   const c = _pbState.current, noCurrent = _pbState.noCurrent === true;
   if (!c && !noCurrent) { wrap.innerHTML = ''; return; }
-  _mcDefaults();
+  if (!_paState.amountEdited) _paState.amount = c ? Math.round(c.total_value) : (_paState.amount || 1000000);
   if (!document.getElementById('mc-results')) {
     const f = (id, label, field, val, step, suffix) => `
       <label class="mc-field"><span>${label}</span>
         <div class="mc-in"><input id="${id}" type="number" step="${step}" value="${val}" oninput="mcOnInput('${field}',this)">${suffix ? `<em>${suffix}</em>` : ''}</div></label>`;
     wrap.innerHTML = `
-      <div class="mc-card">
-        <div class="mc-title">🎲 Will the Money Last? <span>Monte Carlo · 10,000 simulated markets</span></div>
+      <div class="mc-card pa-card">
+        <div class="mc-title">📊 Portfolio Analytics <span>Current vs. proposed · return, risk, stress tests &amp; allocation</span></div>
         <div class="mc-inputs">
-          ${f('mc-start', 'Starting value ($)', 'start', _mcState.start, 1000, '')}
-          ${f('mc-withdraw', 'Yearly withdrawal ($)', 'withdraw', _mcState.withdraw, 1000, '')}
-          ${f('mc-years', 'Years of income', 'years', _mcState.years, 1, 'yrs')}
-          ${f('mc-delay', 'Withdrawals start in', 'delay', _mcState.delay, 1, 'yrs')}
-          ${f('mc-infl', 'Inflation', 'inflation', _mcState.inflation, 0.1, '%')}
-          ${f('mc-fee', 'Annual fees', 'fee', _mcState.fee, 0.05, '%')}
+          ${f('pa-amount', 'Investment amount ($)', 'amount', _paState.amount, 1000, '')}
+          ${f('pa-years', 'Projection period', 'years', _paState.years, 1, 'yrs')}
+          ${f('pa-fee', 'Annual advisory + fund fees', 'fee', _paState.fee, 0.05, '%')}
+          ${f('pa-infl', 'Inflation', 'inflation', _paState.inflation, 0.1, '%')}
         </div>
         <div id="mc-results"></div>
       </div>`;
-  } else {
-    // keep auto-filled inputs in sync when the portfolio changes
-    if (!_mcState.startEdited) document.getElementById('mc-start').value = _mcState.start;
-    if (!_mcState.withdrawEdited) document.getElementById('mc-withdraw').value = _mcState.withdraw;
+  } else if (!_paState.amountEdited) {
+    document.getElementById('pa-amount').value = _paState.amount;
   }
   mcRenderResults();
 }
 
-function _mcChart(res, years, ymax, color, label) {
-  const W = 360, H = 170, L = 48, B = 22, T = 8, R = 18;
+function _paChart(sides, years, amount) {
+  const W = 520, H = 210, L = 54, B = 24, T = 10, R = 20;
+  const ymax = Math.max(amount, ...sides.map(sd => Math.max(...sd.dist.bands.map(b => b.p90)))) * 1.05;
+  const ymin = Math.max(0, Math.min(amount, ...sides.map(sd => Math.min(...sd.dist.bands.map(b => b.p10)))) * 0.9);
   const x = y => L + (W - L - R) * (y / Math.max(years, 1));
-  const yv = v => T + (H - T - B) * (1 - Math.min(v, ymax) / ymax);
-  const pts = (key) => res.bands.map((b, i) => `${x(i + 1).toFixed(1)},${yv(b[key]).toFixed(1)}`);
-  const start = `${x(0)},${yv(res.bands.length ? res.startToday : 0)}`;
-  const band = (lo, hi) => `M${start} L${pts(hi).join(' L')} L${pts(lo).reverse().join(' L')} Z`;
+  const yv = v => T + (H - T - B) * (1 - (Math.min(Math.max(v, ymin), ymax) - ymin) / (ymax - ymin));
+  const start = `${x(0).toFixed(1)},${yv(amount).toFixed(1)}`;
+  const pts = (sd, k) => sd.dist.bands.map((b, i) => `${x(i + 1).toFixed(1)},${yv(b[k]).toFixed(1)}`);
+  const band = (sd, lo, hi) => `M${start} L${pts(sd, hi).join(' L')} L${pts(sd, lo).reverse().join(' L')} Z`;
   const ticks = [0, .25, .5, .75, 1].map(f => {
-    const v = ymax * f;
+    const v = ymin + (ymax - ymin) * f;
     return `<line x1="${L}" x2="${W - R}" y1="${yv(v)}" y2="${yv(v)}" stroke="#eef1f5"/><text x="${L - 6}" y="${yv(v) + 3}" text-anchor="end" font-size="9" fill="#8494a8">${v >= 1e6 ? '$' + (v / 1e6).toFixed(1) + 'M' : v < 1 ? '$0' : '$' + Math.round(v / 1e3) + 'k'}</text>`;
   }).join('');
   const xt = [0, Math.round(years / 2), years].map(y => `<text x="${x(y)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#8494a8">${y === 0 ? 'Today' : 'Yr ' + y}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="mc-chart" role="img" aria-label="${label} range of outcomes">
-    ${ticks}${xt}
-    <path d="${band('p10', 'p90')}" fill="${color}" opacity=".13"/>
-    <path d="${band('p25', 'p75')}" fill="${color}" opacity=".22"/>
-    <polyline points="${start} ${pts('p50').join(' ')}" fill="none" stroke="${color}" stroke-width="2.2"/>
-    <polyline points="${start} ${pts('p10').join(' ')}" fill="none" stroke="${color}" stroke-width="1.2" stroke-dasharray="4 3"/>
+  return `<svg viewBox="0 0 ${W} ${H}" class="mc-chart" role="img" aria-label="Growth projection">${ticks}${xt}
+    ${sides.map(sd => `<path d="${band(sd, 'p10', 'p90')}" fill="${sd.color}" opacity=".10"/>`).join('')}
+    ${sides.map(sd => `<path d="${band(sd, 'p25', 'p75')}" fill="${sd.color}" opacity=".16"/>`).join('')}
+    ${sides.map(sd => `<polyline points="${start} ${pts(sd, 'p50').join(' ')}" fill="none" stroke="${sd.color}" stroke-width="2.4"/>`).join('')}
   </svg>`;
-}
-
-function _mcVerdict(p) {
-  return p >= 0.85 ? { col: '#1d7a50', bg: '#e6f4ed', txt: 'Strong' }
-       : p >= 0.70 ? { col: '#b45309', bg: '#fff3e0', txt: 'Fair — worth adjusting' }
-       :             { col: '#c0392b', bg: '#fde8e8', txt: 'At risk' };
 }
 
 function mcRenderResults() {
   const out = document.getElementById('mc-results');
   if (!out) return;
   const inp = {
-    start: Math.max(0, _mcState.start || 0), withdraw: Math.max(0, _mcState.withdraw || 0),
-    years: Math.min(60, Math.max(1, Math.round(_mcState.years || 30))), delay: Math.max(0, Math.round(_mcState.delay || 0)),
-    inflation: _mcState.inflation || 0, fee: Math.max(0, _mcState.fee || 0)
+    amount: Math.max(0, _paState.amount || 0),
+    years: Math.min(40, Math.max(1, Math.round(_paState.years || 10))),
+    fee: Math.max(0, _paState.fee || 0), inflation: _paState.inflation || 0
   };
-  if (!inp.start) { out.innerHTML = '<div class="mc-empty">Enter a starting value to run the simulation.</div>'; return; }
+  if (!inp.amount) { out.innerHTML = '<div class="mc-empty">Enter an investment amount to see the analytics.</div>'; return; }
   const sides = [];
   const cItems = _mcCurrentItems(), pItems = _mcProposedItems();
   const cCats = cItems ? _mcCategoryWeights(cItems) : null;
   const pCats = pItems ? _mcCategoryWeights(pItems) : null;
-  if (cCats) sides.push({ key: 'current', label: 'Current Portfolio', color: '#5a6f88', cats: cCats });
-  if (pCats) sides.push({ key: 'proposed', label: 'Proposed Portfolio', color: '#b8893a', cats: pCats });
-  if (!sides.length) { out.innerHTML = '<div class="mc-empty">Add sleeves to the proposed portfolio to see the projection.</div>'; return; }
-  sides.forEach(sd => { sd.stats = mcPortfolioStats(sd.cats); sd.res = mcSimulate(sd.stats, inp); sd.res.startToday = inp.start; });
-  const ymax = Math.max(...sides.map(sd => Math.max(...sd.res.bands.map(b => b.p90), inp.start))) * 1.05;
-  const rate = inp.start ? (inp.withdraw / inp.start * 100) : 0;
+  if (cCats) sides.push({ key: 'current', label: 'Current', color: '#5a6f88', cats: cCats, items: cItems });
+  if (pCats) sides.push({ key: 'proposed', label: 'Proposed', color: '#b8893a', cats: pCats, items: pItems });
+  if (!sides.length) { out.innerHTML = '<div class="mc-empty">Add sleeves to the proposed portfolio to see the analytics.</div>'; return; }
 
-  const col = sd => {
-    const v = _mcVerdict(sd.res.success);
-    return `<div class="mc-col ${sd.key}">
-      <div class="mc-col-head" style="color:${sd.color}">${sd.label}</div>
-      <div class="mc-prob" style="color:${v.col}">${Math.round(sd.res.success * 100)}%</div>
-      <div class="mc-prob-sub">chance the money lasts ${inp.years} years</div>
-      <div class="mc-verdict" style="background:${v.bg};color:${v.col}">${v.txt}</div>
-      ${_mcChart(sd.res, inp.years, ymax, sd.color, sd.label)}
-      <div class="mc-stat"><span>Typical ending value*</span><strong>${_mc$(sd.res.endMedian)}</strong></div>
-      <div class="mc-stat"><span>Ending value in a poor market (bottom 10%)*</span><strong>${_mc$(sd.res.endP10)}</strong></div>
-      <div class="mc-stat"><span>Money lasts at least</span><strong>${sd.res.lasts90 >= inp.years ? inp.years + '+ yrs' : sd.res.lasts90 + ' yrs'}</strong><em>in 9 of 10 markets</em></div>
-      <div class="mc-stat"><span>Assumed return / volatility</span><strong>${(sd.stats.mu * 100).toFixed(1)}% / ${(sd.stats.sigma * 100).toFixed(1)}%</strong></div>
-    </div>`;
-  };
-
-  let headline = '';
+  const fee = inp.fee / 100, infl = inp.inflation / 100, rf = MARKET_ASSUMPTIONS.riskFree / 100;
+  sides.forEach(sd => {
+    sd.st = mcPortfolioStats(sd.cats);
+    sd.dist = _paDistribution(sd.st, inp);
+    sd.stress = _paStress(sd.cats);
+    sd.groups = _paGroupWeights(sd.cats);
+    sd.net = sd.st.geo - fee;
+    sd.real = (1 + sd.net) / (1 + infl) - 1;
+    sd.sharpe = sd.st.sigma ? (sd.st.mu - fee - rf) / sd.st.sigma : 0;
+    const wts = {}; let tw = 0;
+    sd.items.forEach(({ h, w }) => { const k = (h.ticker || h.name || '?').toUpperCase(); wts[k] = (wts[k] || 0) + w; tw += w; });
+    sd.effN = tw ? 1 / Object.values(wts).reduce((s, w) => s + (w / tw) * (w / tw), 0) : 0;
+    sd.nPos = Object.keys(wts).length;
+    const worst = sd.stress.filter(x => !x.bull).sort((a, b) => a.r - b.r)[0];
+    sd.worst = worst;
+    sd.recoverYrs = worst && worst.r < 0 && sd.net > 0 ? Math.log(1 / (1 + worst.r / 100)) / Math.log(1 + sd.net) : null;
+    sd.score = sd.key === 'current' ? (_pbState.current && _pbState.current.risk_score) : (pbComputeProposed().risk);
+    if (sd.key === 'proposed') { const f = _paProposedFundFacts(); sd.er = f.er; sd.pubYld = f.yld; }
+    else sd.er = _paCurrentExpRatio();
+    sd.yield = sd.pubYld != null ? sd.pubYld / 100 : sd.st.yld;
+    sd.end = sd.dist.bands[inp.years - 1];
+  });
   const cs = sides.find(s => s.key === 'current'), ps = sides.find(s => s.key === 'proposed');
-  if (cs && ps) {
-    const d = Math.round(ps.res.success * 100) - Math.round(cs.res.success * 100);
-    headline = `Withdrawing <strong>${_mc$(inp.withdraw)}</strong> a year${inp.delay ? ` starting in ${inp.delay} year${inp.delay === 1 ? '' : 's'}` : ''} (rising with inflation), the money lasted ${inp.years} years in
-      <strong>${Math.round(ps.res.success * 100)}%</strong> of simulated markets with the proposed portfolio, versus <strong>${Math.round(cs.res.success * 100)}%</strong> with the current portfolio${d === 0 ? ' — about the same.' : d > 0 ? ` — <strong style="color:#1d7a50">${d} points better</strong>.` : ` — <strong style="color:#c0392b">${-d} points lower</strong>.`}`;
-  } else {
-    const s0 = sides[0];
-    headline = `Withdrawing <strong>${_mc$(inp.withdraw)}</strong> a year (rising with inflation), the money lasted ${inp.years} years in <strong>${Math.round(s0.res.success * 100)}%</strong> of simulated markets with the ${s0.label.toLowerCase()}.`;
+  const two = !!(cs && ps);
+
+  // ── headline: the eMoney growth rate ──
+  const head = sd => `<div class="pa-hero ${sd.key}">
+      <div class="pa-hero-l" style="color:${sd.color}">${sd.label} portfolio</div>
+      <div class="pa-hero-n">${_paP(sd.net, 2)}</div>
+      <div class="pa-hero-s">expected annual return after ${inp.fee.toFixed(2)}% fees</div>
+      <div class="pa-hero-m"><span>Before fees ${_paP(sd.st.geo, 2)}</span><span>After inflation ${_paP(sd.real, 2)}</span><span>Std. dev. ${_paP(sd.st.sigma)}</span></div>
+    </div>`;
+  let delta = '';
+  if (two) {
+    const d = ps.net - cs.net, dv = ps.st.sigma - cs.st.sigma;
+    delta = `<div class="pa-delta">
+      <div><strong style="color:${d >= 0 ? '#1d7a50' : '#c0392b'}">${_paSP(d, 2)}</strong><span>return</span></div>
+      <div><strong style="color:${dv <= 0 ? '#1d7a50' : '#c0392b'}">${_paSP(dv)}</strong><span>volatility</span></div>
+      <div><strong>${_mc$(inp.amount * d)}</strong><span>per year at ${_mc$(inp.amount)}</span></div>
+    </div>`;
   }
 
-  _mcLast = 'Monte Carlo: ' + headline.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  // ── metric grid ──
+  const better = (a, b, higher) => (a == null || b == null || Math.abs(a - b) < 1e-9) ? '' : ((higher ? b > a : b < a) ? 'pa-good' : 'pa-bad');
+  const M = [
+    ['Return', null],
+    ['Expected return (after fees)', sd => _paP(sd.net, 2), sd => sd.net, true, 'Compound annual growth to use as the eMoney growth rate'],
+    ['Expected return (before fees)', sd => _paP(sd.st.geo, 2), sd => sd.st.geo, true, 'Compound (geometric) average from the long-term asset-class assumptions'],
+    ['After inflation (real)', sd => _paP(sd.real, 2), sd => sd.real, true, `After ${inp.inflation}% inflation`],
+    ['Estimated yield', sd => _paP(sd.yield, 2) + (sd.pubYld != null ? '' : ' <i>est.</i>'), sd => sd.yield, true, 'Income from dividends and interest (published model yield where available)'],
+    ['Est. annual income', sd => _mc$(inp.amount * sd.yield), sd => sd.yield, true, `On ${_mc$(inp.amount)}`],
+    ['Years to double', sd => sd.net > 0 ? (Math.log(2) / Math.log(1 + sd.net)).toFixed(1) + ' yrs' : '—', sd => -(sd.net), false, 'At the after-fee expected return'],
+    ['Risk', null],
+    ['Risk score', sd => sd.score != null ? Math.round(sd.score) : '—', sd => sd.score, false, 'The firm\'s 1–100 risk score'],
+    ['Volatility (std. dev.)', sd => _paP(sd.st.sigma), sd => sd.st.sigma, false, 'How much returns typically swing in a year'],
+    ['Chance of a losing year', sd => _paP(sd.dist.pLoss, 0), sd => sd.dist.pLoss, false, 'Share of simulated years with a negative return'],
+    ['Typical 1-year range', sd => `${_paSP(sd.dist.p5, 0)} to ${_paSP(sd.dist.p95, 0)}`, null, null, '90% of simulated 1-year returns fall in this range'],
+    ['Bad year (1 in 20)', sd => `${_paSP(sd.dist.var95, 1)} · ${_mc$(inp.amount * sd.dist.var95)}`, sd => -sd.dist.var95, false, 'Value at Risk (95%): a 1-in-20 year could lose about this much'],
+    ['Average of worst years', sd => `${_paSP(sd.dist.cvar95, 1)} · ${_mc$(inp.amount * sd.dist.cvar95)}`, sd => -sd.dist.cvar95, false, 'Expected shortfall (CVaR): the average of the worst 5% of years'],
+    ['Worst historical stress', sd => sd.worst ? `${sd.worst.r.toFixed(0)}% <i>${sd.worst.label.replace(/^\d{4}\s/, '')}</i>` : '—', sd => sd.worst ? -sd.worst.r : null, false, 'Largest loss across the Stress Test scenarios'],
+    ['Est. time to recover', sd => sd.recoverYrs ? sd.recoverYrs.toFixed(1) + ' yrs' : '—', sd => sd.recoverYrs, false, 'From the worst stress, growing at the average expected return — actual recoveries have often been faster, since markets tend to rebound sharply after big drops'],
+    ['Efficiency', null],
+    ['Sharpe ratio', sd => sd.sharpe.toFixed(2), sd => sd.sharpe, true, `Return above cash (${MARKET_ASSUMPTIONS.riskFree}%) per unit of volatility — higher is better`],
+    ['Sortino ratio', sd => sd.dist.sortino.toFixed(2), sd => sd.dist.sortino, true, 'Like Sharpe, but only counts downside swings'],
+    ['Beta to S&P 500', sd => sd.st.beta.toFixed(2), null, null, '1.00 moves with US large-cap stocks; 0.50 about half as much'],
+    ['Correlation to stocks / bonds', sd => `${sd.st.corrStocks.toFixed(2)} / ${sd.st.corrBonds.toFixed(2)}`, null, null, 'How closely the portfolio tracks US stocks and core bonds'],
+    ['Diversification benefit', sd => `${((sd.st.divRatio - 1) * 100).toFixed(0)}%`, sd => sd.st.divRatio, true, 'How much mixing assets lowers risk vs. holding each on its own'],
+    ['Positions / effective positions', sd => `${sd.nPos} / ${sd.effN.toFixed(0)}`, sd => sd.effN, true, 'Effective positions counts how evenly money is spread'],
+    ['Weighted expense ratio', sd => sd.er != null ? sd.er.toFixed(2) + '%' : '<i>run Fund Ideas</i>', sd => sd.er, false, 'Fund costs only (proposed: published model figures)'],
+  ];
+  const rows = M.map(m => {
+    if (!m[1]) return `<tr class="pa-sec"><td colspan="${sides.length + 1}">${m[0]}</td></tr>`;
+    const [label, fmt, val, higher, tip] = m;
+    const cells = sides.map(sd => {
+      const cls = (two && sd.key === 'proposed' && val) ? better(val(cs), val(ps), higher) : '';
+      return `<td class="pa-v ${cls}">${fmt(sd)}</td>`;
+    }).join('');
+    return `<tr><td class="pa-l">${label}<div class="pa-tip">${tip}</div></td>${cells}</tr>`;
+  }).join('');
+
+  // ── stress table ──
+  const sKeys = sides[0].stress.map(x => x.k);
+  const maxAbs = Math.max(10, ...sides.flatMap(sd => sd.stress.map(x => Math.abs(x.r))));
+  const stressRows = sKeys.map((k, i) => {
+    const lab = sides[0].stress[i];
+    return `<tr><td class="pa-l">${lab.label}<div class="pa-tip">${lab.period}</div></td>${sides.map(sd => {
+      const r = sd.stress[i].r;
+      return `<td class="pa-sbar"><div class="pa-sb"><i style="${r < 0 ? 'right:50%' : 'left:50%'};width:${Math.abs(r) / maxAbs * 50}%;background:${r < 0 ? '#c0392b' : '#1d7a50'}"></i></div><b style="color:${r < 0 ? '#c0392b' : '#1d7a50'}">${r >= 0 ? '+' : ''}${r.toFixed(0)}%</b><em>${_mc$(inp.amount * r / 100)}</em></td>`;
+    }).join('')}</tr>`;
+  }).join('');
+
+  // ── X-ray ──
+  const xray = sides.map(sd => `<div class="pa-xr"><div class="pa-xr-l" style="color:${sd.color}">${sd.label}</div>
+      <div class="pa-xr-bar">${sd.groups.filter(g => g.w > 0.0005).map(g => `<i style="width:${g.w * 100}%;background:${g.col}" title="${g.g} ${_paP(g.w)}"></i>`).join('')}</div></div>`).join('');
+  const xrayLegend = PA_GROUPS.map(([g, , col], gi) => {
+    const vals = sides.map(sd => sd.groups[gi].w);
+    if (vals.every(v => v < 0.0005)) return '';
+    return `<tr><td><i class="pa-dot" style="background:${col}"></i>${g}</td>${vals.map(v => `<td class="pa-v">${_paP(v)}</td>`).join('')}${two ? `<td class="pa-v pa-sub">${_paSP(vals[1] - vals[0])}</td>` : ''}</tr>`;
+  }).join('');
+  const catKeys = [...new Set(sides.flatMap(sd => Object.keys(sd.cats)))].sort((a, b) => Math.max(...sides.map(sd => sd.cats[b] || 0)) - Math.max(...sides.map(sd => sd.cats[a] || 0)));
+  const catRows = catKeys.map(c => `<tr><td>${c}</td>${sides.map(sd => `<td class="pa-v">${_paP(sd.cats[c] || 0)}</td>`).join('')}${two ? `<td class="pa-v pa-sub">${_paSP((ps.cats[c] || 0) - (cs.cats[c] || 0))}</td>` : ''}</tr>`).join('');
+
+  // ── growth projection ──
+  const proj = sides.map(sd => `<div class="pa-proj-c"><div style="color:${sd.color}" class="pa-xr-l">${sd.label}</div>
+      <div class="pa-proj-n">${_mc$(sd.end.p50)}</div><div class="pa-tip">typical value in ${inp.years} yrs</div>
+      <div class="pa-proj-r"><span>Poor market (1 in 10)</span><b>${_mc$(sd.end.p10)}</b></div>
+      <div class="pa-proj-r"><span>Strong market (1 in 10)</span><b>${_mc$(sd.end.p90)}</b></div>
+      <div class="pa-proj-r"><span>Chance of ending below today</span><b>${_paP(sd.dist.pBelowStart, 0)}</b></div></div>`).join('');
+
+  // ── summary sentence + meeting notes ──
+  let summary;
+  if (two) {
+    const d = ps.net - cs.net, dv = ps.st.sigma - cs.st.sigma;
+    summary = `The proposed portfolio has an expected return of <strong>${_paP(ps.net, 2)}</strong> after fees versus <strong>${_paP(cs.net, 2)}</strong> today
+      (${d >= 0 ? '+' : ''}${(d * 100).toFixed(2)} pts), with volatility of ${_paP(ps.st.sigma)} versus ${_paP(cs.st.sigma)}
+      ${dv < -0.005 ? '— <strong style="color:#1d7a50">less risk</strong>' : dv > 0.005 ? '— <strong style="color:#c0392b">more risk</strong>' : '— about the same risk'}.
+      In the worst historical stress test it would have ${ps.worst.r < 0 ? 'lost' : 'gained'} about ${Math.abs(ps.worst.r).toFixed(0)}% versus ${Math.abs(cs.worst.r).toFixed(0)}% for the current portfolio.`;
+  } else {
+    const s0 = sides[0];
+    summary = `The ${s0.label.toLowerCase()} portfolio has an expected return of <strong>${_paP(s0.net, 2)}</strong> after fees, with volatility of ${_paP(s0.st.sigma)}.`;
+  }
+  _mcLast = 'Portfolio analytics: ' + sides.map(sd => `${sd.label.toLowerCase()} expected return ${_paP(sd.net, 2)} after ${inp.fee}% fees (std. dev. ${_paP(sd.st.sigma)}, worst stress ${sd.worst.r.toFixed(0)}%)`).join('; ') + '.';
+
   out.innerHTML = `
-    <div class="mc-headline">${headline} <span class="mc-rate">Starting withdrawal rate: ${rate.toFixed(1)}%</span></div>
-    <div class="mc-grid${sides.length === 1 ? ' one' : ''}">${sides.map(col).join('')}</div>
-    <div class="mc-legend"><span><i class="solid"></i> Typical path (median)</span><span><i class="dash"></i> Poor market (10th percentile)</span><span><i class="band"></i> Middle 50% / 80% of outcomes</span><span>All values in today's dollars</span></div>
+    <div class="pa-heroes${two ? '' : ' one'}">${sides.map(head).join(two ? delta : '')}</div>
+    <div class="pa-emoney pb-no-export"><span>eMoney growth rate${two ? 's' : ''}:</span> ${sides.map(sd => `<b>${sd.label} ${_paP(sd.net, 2)}</b>`).join(' · ')}
+      <button class="row-act-btn pa-copy" onclick="paCopyForEmoney()">📋 Copy for eMoney</button></div>
+    <div class="mc-headline">${summary}</div>
+    <div class="pa-grid">
+      <div class="pa-panel"><div class="pa-ph">Key metrics</div>
+        <table class="pa-table"><thead><tr><th></th>${sides.map(sd => `<th style="color:${sd.color}">${sd.label}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="pa-col">
+        <div class="pa-panel"><div class="pa-ph">Growth of ${_mc$(inp.amount)} over ${inp.years} years <span>after fees, no withdrawals</span></div>
+          ${_paChart(sides, inp.years, inp.amount)}
+          <div class="pa-proj">${proj}</div>
+          <div class="mc-legend"><span><i class="solid"></i> Typical path (median)</span><span><i class="band"></i> Middle 50% / 80% of outcomes</span></div></div>
+        <div class="pa-panel"><div class="pa-ph">Historical stress tests <span>same scenarios as the Stress Test tab</span></div>
+          <table class="pa-table pa-stress"><thead><tr><th></th>${sides.map(sd => `<th style="color:${sd.color}">${sd.label}</th>`).join('')}</tr></thead><tbody>${stressRows}</tbody></table></div>
+      </div>
+    </div>
+    <div class="pa-panel"><div class="pa-ph">Allocation X-ray</div>
+      ${xray}
+      <div class="pa-xr-tables">
+        <table class="pa-table"><thead><tr><th>Asset group</th>${sides.map(sd => `<th style="color:${sd.color}">${sd.label}</th>`).join('')}${two ? '<th>Change</th>' : ''}</tr></thead><tbody>${xrayLegend}</tbody></table>
+        <table class="pa-table"><thead><tr><th>Asset category</th>${sides.map(sd => `<th style="color:${sd.color}">${sd.label}</th>`).join('')}${two ? '<th>Change</th>' : ''}</tr></thead><tbody>${catRows}</tbody></table>
+      </div>
+    </div>
     <div class="mc-disclosure">
-      <strong>Important:</strong> The projections or other information generated by this Monte Carlo analysis regarding the likelihood of various investment outcomes are hypothetical in nature, do not reflect actual investment results, and are not guarantees of future results. Results may vary with each use and over time as assumptions change.
-      The analysis simulates ${MC_PATHS.toLocaleString('en-US')} possible market paths using long-term return and volatility assumptions for each asset class (reviewed ${MARKET_ASSUMPTIONS.reviewed}), the portfolio's current asset mix held constant, ${inp.fee.toFixed(2)}% annual fees, and withdrawals taken at the start of each year and increased ${inp.inflation}% per year for inflation.
-      It does not account for taxes, required minimum distributions, Social Security or other income, changes in spending, or extreme events beyond the assumptions. *Ending values are shown in today's dollars. For advisor discussion; not a substitute for a full financial plan.
+      <strong>Important:</strong> Expected returns, risk figures and projections are hypothetical, based on long-term capital market assumptions for each asset class (reviewed ${MARKET_ASSUMPTIONS.reviewed}) applied to the portfolio's current mix. They do not reflect actual investment results and are not guarantees of future results. Simulated figures use ${MC_PATHS.toLocaleString('en-US')} hypothetical market years. Historical stress figures apply each asset category's approximate return during past market events to today's mix; actual results would have differed. Fees of ${inp.fee.toFixed(2)}% a year are deducted where noted. Taxes are not included. For advisor discussion; not a substitute for a full financial plan.
     </div>`;
+}
+
+function paCopyForEmoney() {
+  const items = [];
+  [['Current', _mcCurrentItems()], ['Proposed', _mcProposedItems()]].forEach(([lab, it]) => {
+    const cats = it ? _mcCategoryWeights(it) : null; if (!cats) return;
+    const st = mcPortfolioStats(cats), fee = (_paState.fee || 0) / 100;
+    items.push(`${lab} portfolio — growth rate ${((st.geo - fee) * 100).toFixed(2)}% after ${(_paState.fee || 0).toFixed(2)}% fees (before fees ${(st.geo * 100).toFixed(2)}%), standard deviation ${(st.sigma * 100).toFixed(1)}%`);
+  });
+  const text = items.join('\n') + `\nSource: CPWM long-term capital market assumptions (reviewed ${MARKET_ASSUMPTIONS.reviewed}); hypothetical.`;
+  const done = () => { const b = document.querySelector('.pa-copy'); if (b) { b.textContent = '✓ Copied'; setTimeout(() => { b.textContent = '📋 Copy for eMoney'; }, 1800); } };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {});
 }
 
 // Re-run whenever the Proposal Builder comparison refreshes
 (function () {
   const _prevRender = pbRenderComparison;
-  pbRenderComparison = function () { _prevRender.apply(this, arguments); try { mcRender(); } catch (e) { console.warn('Monte Carlo:', e); } };
+  pbRenderComparison = function () { _prevRender.apply(this, arguments); try { mcRender(); } catch (e) { console.warn('Portfolio analytics:', e); } };
 })();
 
-// Clear the Monte Carlo inputs when the advisor starts a new proposal
+// Clear inputs when the advisor starts a new proposal
 (function () {
   const _prevReset = pbReset;
   pbReset = function () {
     _prevReset.apply(this, arguments);
     if (_pbState.current || _pbState.sleeves.length) return;   // reset was cancelled
-    _mcState = { start: null, startEdited: false, withdraw: null, withdrawEdited: false, years: 30, delay: 0, inflation: MARKET_ASSUMPTIONS.inflation, fee: 1.0 };
+    _paState = { amount: null, amountEdited: false, years: 10, fee: 1.0, inflation: MARKET_ASSUMPTIONS.inflation };
+    _mcLast = null;
     const w = document.getElementById('pb-montecarlo'); if (w) w.innerHTML = '';
   };
 })();
