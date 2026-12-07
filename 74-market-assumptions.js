@@ -41,17 +41,24 @@ const MARKET_ASSUMPTIONS = {
     'Annuities':                 { ret: 4.0, vol:  1, group: 'cash', yld: 0 },
     'Commodities & Real Assets': { ret: 4.5, vol: 17, group: 'real', yld: 0 },
     'Crypto / Digital Assets':   { ret: 8.0, vol: 60, group: 'crypto', yld: 0 },
+    // Alternatives — calibrated to the firm's alt funds' fact sheets (9/30/2026); forward-looking, so below recent history
+    'Long-Short Equity':         { ret: 6.5, vol: 13, group: 'ls',   yld: 0.5 },   // e.g. QLEIX: ~50% net equity exposure, ~17% historical vol
+    'Multi-Strategy / Absolute Return': { ret: 5.0, vol: 4, group: 'ms', yld: 2.5 }, // e.g. FSMSX: 2.7% std dev, beta 0.10, 5-yr 5.0%
+    'Private / Illiquid Alternatives':  { ret: 7.0, vol: 12, group: 'priv', yld: 4.0 }, // private credit/RE/PE; vol is de-smoothed (reported NAVs look calmer)
     'Other':                     { ret: 6.0, vol: 14, group: 'equity', yld: 1.5 },
   }
 };
 
 // Correlation between families (and within a family, for different assets).
 const CORRELATIONS = {
-  equity:   { equity: 0.85, balanced: 0.90, bond: 0.10, credit: 0.65, cash: 0.00, real: 0.35, crypto: 0.40 },
-  balanced: {               balanced: 0.90, bond: 0.45, credit: 0.60, cash: 0.00, real: 0.30, crypto: 0.30 },
-  bond:     {                               bond: 0.75, credit: 0.35, cash: 0.10, real: 0.00, crypto: 0.00 },
-  credit:   {                                           credit: 0.80, cash: 0.00, real: 0.30, crypto: 0.25 },
-  cash:     {                                                         cash: 0.90, real: 0.00, crypto: 0.00 },
-  real:     {                                                                     real: 0.70, crypto: 0.20 },
-  crypto:   {                                                                                 crypto: 0.90 },
+  equity:   { equity: 0.85, balanced: 0.90, bond: 0.10, credit: 0.65, cash: 0.00, real: 0.35, crypto: 0.40, ls: 0.40, ms: 0.50, priv: 0.60 },
+  balanced: {               balanced: 0.90, bond: 0.45, credit: 0.60, cash: 0.00, real: 0.30, crypto: 0.30, ls: 0.45, ms: 0.50, priv: 0.60 },
+  bond:     {                               bond: 0.75, credit: 0.35, cash: 0.10, real: 0.00, crypto: 0.00, ls: 0.00, ms: 0.15, priv: 0.10 },
+  credit:   {                                           credit: 0.80, cash: 0.00, real: 0.30, crypto: 0.25, ls: 0.35, ms: 0.50, priv: 0.60 },
+  cash:     {                                                         cash: 0.90, real: 0.00, crypto: 0.00, ls: 0.00, ms: 0.00, priv: 0.00 },
+  real:     {                                                                     real: 0.70, crypto: 0.20, ls: 0.25, ms: 0.20, priv: 0.50 },
+  crypto:   {                                                                                 crypto: 0.90, ls: 0.20, ms: 0.15, priv: 0.20 },
+  ls:       {                                                                                               ls: 0.70, ms: 0.40, priv: 0.35 },   // long-short equity
+  ms:       {                                                                                                         ms: 0.60, priv: 0.40 },   // multi-strategy / absolute return
+  priv:     {                                                                                                                   priv: 0.80 },   // private / illiquid
 };

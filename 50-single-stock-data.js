@@ -596,20 +596,47 @@ const SCORE_SRC_LABELS = {
 // ── One asset-class bucket function used by every allocation view ──
 // (Previously each view guessed from the risk score — e.g. anything ≤ 6 was "Cash",
 //  so a mis-scored bond fund also showed up as cash, and "Healthcare" matched "alt".)
+// ══ FIRM ALTERNATIVES — always counted as "Alternatives" in allocations ══
+// The firm's alt model sleeve: AQR Long-Short Equity, FS Multi-Strategy, gold, bitcoin.
+// Add tickers here (all share classes) to classify more funds as alternatives.
+const FIRM_ALT_TICKERS = new Set([
+  'QLEIX', 'QLENX', 'QLERX',      // AQR Long-Short Equity
+  'FSMSX', 'FSMRX',               // FS Multi-Strategy Alternatives
+  'GLD',                          // SPDR Gold Shares
+  'IBIT',                         // iShares Bitcoin Trust
+]);
+// ══ ILLIQUID ALTERNATIVES — private / non-traded / limited-redemption vehicles ══
+// Add tickers (or CUSIPs) of the firm's illiquid holdings here, e.g. interval funds or non-traded REITs.
+const FIRM_ILLIQUID_TICKERS = new Set([
+]);
+const ILLIQUID_RE = /non[- ]?traded|interval fund|tender[- ]offer|private (equity|credit|markets?|real estate|infrastructure|lending|debt)|\bbdc\b|business development co|real estate income trust|feeder fund|evergreen fund|direct lending|\bsecondaries\b|hedge fund (lp|llc)|\bdst\b|delaware statutory trust|oil (&|and) gas program|equipment leasing program/;
+function isIlliquidAlt(h) {
+  const tk = (h.ticker || '').toUpperCase().trim();
+  if (FIRM_ILLIQUID_TICKERS.has(tk)) return true;
+  return ILLIQUID_RE.test(((h.type || '') + ' ' + (h.name || '')).toLowerCase());
+}
+
+// Names that mark a fund as an alternative even when its type is just "ETF" / "Mutual Fund"
+const ALT_NAME_RE = /long[- ]short|multi[- ]?strateg|managed futures|market neutral|event[- ]driven|merger arbitrage|global macro|\balternatives?\b|\bbitcoin\b|\bethereum\b|\bether\b|\bcrypto|digital asset|\bgold (trust|shares|etf)\b|physical (gold|silver|precious)|\bsilver trust\b|\bbullion\b/;
+
 function assetBucket(h) {
   const t  = (h.type || '').toLowerCase();
   const nm = (h.name || '').toLowerCase();
+  const tk = (h.ticker || '').toUpperCase().trim();
   const s  = parseFloat(h.risk_score);
   const sc = isNaN(s) ? 50 : s;
   if (/debit/.test(t)) return 'Debit';
   if (/annuit/.test(t)) return 'Annuities';
   if (/structured|buffer note|autocall|barrier note|reverse convertible|participation note|principal protected/.test(t)) return 'Structured Notes';
+  if (FIRM_ALT_TICKERS.has(tk)) return 'Alternatives';
+  if (isIlliquidAlt(h)) return 'Alternatives';
+  if (ALT_NAME_RE.test(nm + ' ' + t) && !/\bminers?\b|\bmining\b|money market/.test(nm + ' ' + t)) return 'Alternatives';
   const notCashFlow = !/cash flow|cashflow|cash cow/.test(t + ' ' + nm);
   if (/\bcash\b|money market|sweep|\bcds?\b|certificate of deposit|treasury bill|floating rate fund/.test(t) && notCashFlow && sc <= 8) return 'Cash';
   if (sc <= 6 && !/bond|fixed|treasury|municipal|muni|income|note/.test(t)) return 'Cash';
+  if (/\balt\b|alternative|commodit|real asset|gold|silver|precious|managed futures|market neutral|long[- ]short|multi[- ]?strat|crypto|bitcoin|digital asset/.test(t)) return 'Alternatives';
   if (/bond|fixed income|treasury|municipal|\bmuni|securitized|mortgage|\btips\b|government|duration|aggregate|high yield|floating rate|\bclo\b|credit|preferred/.test(t)) return 'Fixed Income';
   if (sc <= 40) return 'Fixed Income';
-  if (/\balt\b|alternative|commodit|real asset|gold|silver|precious|managed futures|market neutral|long[- ]short|multi[- ]strat|crypto|bitcoin|digital asset/.test(t)) return 'Alternatives';
   return 'Equities';
 }
 

@@ -101,7 +101,7 @@ function _plGainsHTML() {
 
 // ── Concentration & Overlap ──
 function _plConcentration() {
-  const byT = {}; let total = 0; const sectors = {}; let crypto = 0, lev = 0, singleStocks = 0;
+  const byT = {}; let total = 0; const sectors = {}; let crypto = 0, lev = 0, singleStocks = 0, illiq = 0;
   (_portfolioAccounts || []).forEach(a => _plActiveHoldings(a).forEach(h => {
     const v = parseFloat(h.market_value) || 0; total += v;
     const key = (h.ticker || h.name || '?').toUpperCase();
@@ -113,6 +113,7 @@ function _plConcentration() {
     if (!cat) cat = sub || 'Other';
     sectors[cat] = (sectors[cat] || 0) + v;
     if (sub === 'Crypto / Digital Assets') crypto += v;
+    if (typeof isIlliquidAlt === 'function' && isIlliquidAlt(h)) illiq += v;
     if (/leverag|inverse|2x|3x|ultra/i.test((h.type || '') + ' ' + (h.name || ''))) lev += v;
     const fundish = /\b(etf|fund|trust|shares|ishares|spdr|portfolio|index)\b/i.test((h.name || '') + ' ' + (h.type || ''));
     if (!fundish && (/stock|adr|equity$/i.test(h.type || '') || h.sector)) singleStocks += v;
@@ -123,7 +124,7 @@ function _plConcentration() {
   const overlap = list.filter(x => x.accts.size > 1);
   const nAccts = (_portfolioAccounts || []).length;
   const sec = Object.entries(sectors).map(([k, v]) => ({ k, w: total ? v / total * 100 : 0 })).sort((a, b) => b.w - a.w);
-  return { list, total, top10, overlap, nAccts, sec, crypto: total ? crypto / total * 100 : 0, lev: total ? lev / total * 100 : 0, singles: total ? singleStocks / total * 100 : 0 };
+  return { list, total, top10, overlap, nAccts, sec, crypto: total ? crypto / total * 100 : 0, illiq: total ? illiq / total * 100 : 0, lev: total ? lev / total * 100 : 0, singles: total ? singleStocks / total * 100 : 0 };
 }
 
 function _plConcHTML() {
@@ -135,6 +136,7 @@ function _plConcHTML() {
   red.forEach(x => flags.push(`<div class="pl-flag red"><strong>${_plEsc(x.ticker || x.name)}</strong> is <strong>${x.w.toFixed(1)}%</strong> of the portfolio (${_pl$(x.v)}) — a single position above ${PLANNER_SETTINGS.concentrationRed}%.</div>`));
   if (amber.length) flags.push(`<div class="pl-flag amber">${amber.length} position${amber.length === 1 ? '' : 's'} between ${PLANNER_SETTINGS.concentrationAmber}% and ${PLANNER_SETTINGS.concentrationRed}%: ${amber.map(x => `<strong>${_plEsc(x.ticker || x.name)}</strong> ${x.w.toFixed(1)}%`).join(', ')}.</div>`);
   if (C.crypto >= 1) flags.push(`<div class="pl-flag ${C.crypto >= 10 ? 'red' : 'amber'}">Crypto exposure is <strong>${C.crypto.toFixed(1)}%</strong> of the portfolio.</div>`);
+  if (C.illiq >= 1) flags.push(`<div class="pl-flag ${C.illiq >= 20 ? 'red' : 'amber'}">Illiquid alternatives (private / non-traded / interval funds) are <strong>${C.illiq.toFixed(1)}%</strong> of the portfolio — withdrawals can be limited or delayed, so keep enough liquid assets for planned spending.</div>`);
   if (C.lev >= 1) flags.push(`<div class="pl-flag red">Leveraged / inverse funds are <strong>${C.lev.toFixed(1)}%</strong> — these reset daily and aren't meant to be held long term.</div>`);
   const topSec = C.sec[0];
   if (topSec && topSec.w >= 30 && C.sec.length > 2) flags.push(`<div class="pl-flag amber"><strong>${_plEsc(topSec.k)}</strong> makes up ${topSec.w.toFixed(0)}% of the portfolio.</div>`);
@@ -180,6 +182,7 @@ function _plNotesText() {
   const red = C.list.filter(x => x.w >= PLANNER_SETTINGS.concentrationRed);
   if (red.length) L.push('Concentration: ' + red.map(x => `${x.ticker || x.name} at ${x.w.toFixed(1)}%`).join(', ') + '.');
   if (C.crypto >= 1) L.push(`Crypto exposure ${C.crypto.toFixed(1)}%.`);
+  if (C.illiq >= 1) L.push(`Illiquid alternatives ${C.illiq.toFixed(1)}% (limited liquidity).`);
   if (C.lev >= 1) L.push(`Leveraged/inverse funds ${C.lev.toFixed(1)}%.`);
   if (C.overlap.length && C.nAccts > 1) L.push(`${C.overlap.length} holdings appear in more than one account.`);
   if (G.tot.nCost) {

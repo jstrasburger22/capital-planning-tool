@@ -202,7 +202,10 @@ const PA_GROUPS = [
   ['Cash & CDs',     ['Cash & Money Market', 'CDs'], '#a9b8c9'],
   ['Balanced',       ['Balanced / Target Date'], '#8a9a5b'],
   ['Real Assets',    ['Real Estate', 'Commodities & Real Assets'], '#a0522d'],
-  ['Alternatives',   ['Structured Notes', 'Annuities', 'Crypto / Digital Assets', 'Other'], '#7b6aa8'],
+  ['Liquid Alts',    ['Long-Short Equity', 'Multi-Strategy / Absolute Return'], '#0e7490'],
+  ['Illiquid Alts',  ['Private / Illiquid Alternatives'], '#7c2d12'],
+  ['Crypto',         ['Crypto / Digital Assets'], '#7b6aa8'],
+  ['Notes, Annuities & Other', ['Structured Notes', 'Annuities', 'Other'], '#c4b5fd'],
 ];
 function _paGroupWeights(cats) {
   return PA_GROUPS.map(([g, list, col]) => ({ g, col, w: list.reduce((s, c) => s + (cats[c] || 0), 0) }));

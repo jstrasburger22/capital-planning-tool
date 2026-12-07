@@ -12,7 +12,41 @@ Upload/commit **all 21 files** to the site root (same folder), replacing what's 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 7, 2026)
+## What's new in this update (Dec 7, 2026 — liquid vs. illiquid alternatives)
+**Alternatives split into three categories** (stress test, Portfolio Analytics, pie charts):
+- **Long-Short Equity** (e.g. QLEIX) — calibrated to the AQR fact sheet (9/30/2026): ~50% net equity
+  exposure, ~17% historical volatility. Stress results use QLEIX's actual calendar-year returns where
+  they exist (2017 +15.7%, 2021 +31.1%, 2022 +19.1%; 2020 −13.9%). Assumes 6.5% return / 13% vol.
+- **Multi-Strategy / Absolute Return** (e.g. FSMSX, managed futures, market neutral) — calibrated to
+  the FS fact sheet: 2.7% std dev, beta 0.10, max drawdown −7.0%; 2021 +14.0%, 2022 +3.2% actuals.
+  Assumes 5.0% return / 4% vol.
+- **Private / Illiquid Alternatives** — non-traded REITs, interval and tender-offer funds, private
+  credit/equity/real estate, non-traded BDCs, DSTs, oil & gas and equipment programs. Detected by name/
+  type; add specific tickers to FIRM_ILLIQUID_TICKERS in 50-single-stock-data.js. Assumes 7% return /
+  12% vol (de-smoothed; reported NAVs look calmer than the real risk).
+Pre-inception periods (2008, dot-com, etc.) are estimates. Traded REITs and MLPs stay equities.
+- Analyzer allocation card shows "Alternatives — incl. X% illiquid"; Planner Tools flags illiquid
+  exposure (amber ≥ 1%, red ≥ 20%) and Meeting Notes include it; Analytics X-ray shows Liquid Alts,
+  Illiquid Alts and Crypto separately.
+Files changed: 20-portfolio-analyzer.js, 30-accounts-deepdive.js, 40-stress-test.js,
+50-single-stock-data.js, 74-market-assumptions.js, 75-monte-carlo.js, 90-planner-tools.js, main.css.
+
+## Earlier Dec 7 — alternatives
+**Alternatives classified correctly.** The firm's alt sleeve funds were landing in the wrong buckets
+because their type is just "ETF" / "Mutual Fund" (FSMSX was even treated as a bond fund):
+- **QLEIX, FSMSX, GLD and IBIT** (plus other share classes QLENX/QLERX, FSMRX) now always count as
+  **Alternatives** in every allocation view. The list is FIRM_ALT_TICKERS in 50-single-stock-data.js —
+  add tickers there to classify more funds as alts.
+- Fund names that say long-short, multi-strategy, managed futures, market neutral, gold bullion or
+  bitcoin are recognized as alternatives too (gold *miners* stay equities).
+- (Superseded by the three alternatives categories above.) GLD stays in Commodities and IBIT in
+  Crypto for stress tests and analytics, while counting as Alternatives in allocations.
+- Pie charts: high-scoring stocks (e.g. NVDA) no longer shown as crypto.
+Result: the Strategic Core w/ Alternative Investments sleeves now show ~17–19% alternatives
+(previously 0%). Files changed: 30-accounts-deepdive.js, 40-stress-test.js, 50-single-stock-data.js,
+74-market-assumptions.js, 75-monte-carlo.js.
+
+## Update of Dec 7, 2026 — Portfolio Analytics
 **Monte Carlo replaced by Portfolio Analytics (Proposal Builder, step 3).** Retirement-income
 projections now happen in eMoney; this view gives the investment side, current vs. proposed:
 - **Expected return after fees** (big numbers up top) — the compound growth rate to enter in eMoney,

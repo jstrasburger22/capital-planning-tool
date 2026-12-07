@@ -1433,7 +1433,7 @@ function fmt$(n) { return n > 0 ? '$' + Math.round(n).toLocaleString('en-US') : 
 function recalcPortfolio() {
 
   let portfolioWeightedScore = 0, portfolioTotalValue = 0, portfolioScoreWeight = 0;
-  let totalEq = 0, totalFi = 0, totalCash = 0, totalAlt = 0, totalAnnuity = 0, totalStructured = 0;
+  let totalEq = 0, totalFi = 0, totalCash = 0, totalAlt = 0, totalAnnuity = 0, totalStructured = 0, totalIlliquid = 0;
 
   _portfolioAccounts.forEach((acct, ai) => {
     const id       = 'acct-' + ai;
@@ -1475,7 +1475,7 @@ function recalcPortfolio() {
       else if (b === 'Structured Notes') totalStructured += mv;
       else if (b === 'Cash')             totalCash       += mv;
       else if (b === 'Fixed Income')     totalFi         += mv;
-      else if (b === 'Alternatives')     totalAlt        += mv;
+      else if (b === 'Alternatives')   { totalAlt        += mv; if (isIlliquidAlt(h)) totalIlliquid += mv; }
       else if (b !== 'Debit')            totalEq         += mv;
     });
 
@@ -1579,7 +1579,7 @@ function recalcPortfolio() {
   if (allocGrid) allocGrid.innerHTML = allocBuckets
     .filter(b => b.val > 0)
     .sort((a, b) => b.val - a.val)
-    .map(b => `<div class="alloc-card"><div class="ac-label">${b.label}</div><div class="ac-value">${pct(b.val)}</div></div>`)
+    .map(b => `<div class="alloc-card"><div class="ac-label">${b.label}</div><div class="ac-value">${pct(b.val)}</div>${b.label === 'Alternatives' && totalIlliquid > 0 ? `<div class="ac-sub">incl. ${pct(totalIlliquid)} illiquid</div>` : ''}</div>`)
     .join('');
 
   // ── Score Check panel ──

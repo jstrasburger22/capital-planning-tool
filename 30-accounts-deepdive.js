@@ -237,6 +237,11 @@ function inferSubCategory(h) {
   if (b === 'Structured Notes') return 'Structured Notes';
   if (/\bcds?\b|certificate of deposit/.test(t) || nm.includes('certificate of deposit')) return 'CDs';
   if (b === 'Cash')             return 'Cash & Money Market';
+  // Alternatives: private/illiquid first, then liquid strategies (gold and crypto fall through to their own categories)
+  if (b === 'Alternatives' && isIlliquidAlt(h)) return 'Private / Illiquid Alternatives';
+  if (b === 'Alternatives' && !/gold|silver|commodit|precious|bitcoin|crypto|ether|digital asset|real asset/.test(txt) &&
+      !['GLD','IAU','SLV','IBIT','FBTC','GBTC','BITB','ETHE','ETHA'].includes(tk))
+    return /long[- ]short|equity hedge|long\/short equity/.test(txt) ? 'Long-Short Equity' : 'Multi-Strategy / Absolute Return';
 
   // Bonds by type / duration
   if (b === 'Fixed Income') {
@@ -309,6 +314,9 @@ const DD_COLORS = {
   'Real Estate':        '#c2410c',
   'Commodities & Real Assets':'#b45309',
   'Crypto / Digital Assets':'#7c3aed',
+  'Long-Short Equity':  '#0e7490',
+  'Multi-Strategy / Absolute Return':'#0891b2',
+  'Private / Illiquid Alternatives':'#7c2d12',
   'Structured Notes':   '#8b5cf6',
   'Annuities':          '#cda561',
   'Other':              '#d1d5db',
@@ -375,10 +383,14 @@ function inferPieSleeve(h) {
   if (b === 'Structured Notes')                                                 return 'Structured Notes';
   if (b === 'Cash')                                                             return 'Cash & Money Market';
   if (b === 'Fixed Income')                                                     return 'Fixed Income';
+  if (b === 'Alternatives' && isIlliquidAlt(h))                                 return 'Illiquid Alternatives';
+  if (b === 'Alternatives' && !/gold|silver|commodit|precious|bitcoin|crypto|ether|digital asset|real asset/.test(t + ' ' + nm) &&
+      !['GLD','IAU','SLV','IBIT','FBTC','GBTC','BITB','ETHE','ETHA'].includes(tk)) return 'Liquid Alternatives';
   if (t.includes('real estate') || t.includes('reit') || t.includes('commodity') ||
       t.includes('gold') || t.includes('silver') ||
       ['VNQ','XLRE','IYR','SCHH','GLD','IAU','SLV','PDBC','GSG','DJP','USO'].includes(tk)) return 'Real Assets';
-  if (t.includes('crypto') || t.includes('bitcoin') || s >= 93 ||
+  const stockLike = /stock|adr|\b(large|mid|small|micro|mega)\b|value|growth|blend|equity/.test(t) || !!h.sector;
+  if (/crypto|bitcoin|ether\b|ethereum|digital asset/.test(t + ' ' + nm) || (s >= 93 && !stockLike) ||
       ['IBIT','FBTC','GBTC','ETHE','BITB','BITO'].includes(tk))                return 'Crypto / Digital Assets';
   if (t.includes('international') || t.includes('emerging') || t.includes('foreign') ||
       t.includes('developed') || nm.includes('international') ||
@@ -396,6 +408,8 @@ const PIE_SLEEVE_COLORS = {
   'Annuities':               '#cda561',
   'Structured Notes':        '#7c3aed',
   'Crypto / Digital Assets': '#9333ea',
+  'Liquid Alternatives':     '#0891b2',
+  'Illiquid Alternatives':   '#7c2d12',
 };
 
 function drawDonutSVG(svgEl, legendEl, buckets, total, centerLine1, centerLine2) {
