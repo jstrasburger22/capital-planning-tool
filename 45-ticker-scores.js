@@ -373,9 +373,10 @@ const TICKER_SCORES = {
   PRGFX:82,PRBLX:74,PRWCX:62,
   RPMGX:84,TRBCX:82,PRMSX:87,TRSSX:87,
   PRDSX:74,TRQNX:74,TISCX:82,
-  RPBAX:62,PRFDX:74,TRBUX:80,PRIDX:76,
+  RPBAX:62,PRFDX:74,PRIDX:76,
   PRAFX:78,PACLX:82,RPGEX:80,
   // T. Rowe bond
+  TRBUX:12,   // T. Rowe Price Ultra Short-Term Bond (was mistakenly listed with the stock funds at 80)
   PTTAX:28,PTTRX:28,RPITX:28,PRRIX:26,RPBDX:24,
   PRHYX:50,TRHYX:50,
   // T. Rowe target date

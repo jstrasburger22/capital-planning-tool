@@ -1023,6 +1023,8 @@ function renderPortfolio(data) {
     <div style="font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);margin-bottom:12px;">Asset Allocation Breakdown</div>
     <div class="alloc-grid" style="margin-bottom:24px" id="az-alloc-grid"><!-- filled by recalc --></div>
 
+    <div id="az-acct-summary"></div>
+
     <div id="az-accounts-wrap">
       ${accounts.map((acct, ai) => renderAccountBlock(acct, ai)).join('')}
     </div>
@@ -1120,6 +1122,113 @@ function buildAccountAllocHTML(holdings, cashAdded) {
   ).join('');
 }
 
+// ══════════════════════════════════════════════════════════════════════
+// ACCOUNTS SUMMARY + COLLAPSIBLE ACCOUNTS
+// ══════════════════════════════════════════════════════════════════════
+let _acctSummaryRows = [];
+let _acctCollapsed = {};            // account name → true/false (chosen by the advisor this session)
+const ACCT_BUCKET_COLORS = { Equities: '#2563a8', 'Fixed Income': '#1a6b4a', Cash: '#9aa8b8', Annuities: '#7c3aed', 'Structured Notes': '#b45309', Alternatives: '#0e7490' };
+
+function _isAcctCollapsed(acct) {
+  const k = acct.account_name || '';
+  if (_acctCollapsed[k] !== undefined) return _acctCollapsed[k];
+  return (_portfolioAccounts || []).length > 1;      // several accounts → start collapsed, summary on top
+}
+function toggleAccountCollapse(ai, forceOpen) {
+  const acct = _portfolioAccounts[ai]; if (!acct) return;
+  const card = document.getElementById('acct-' + ai); if (!card) return;
+  const collapse = forceOpen ? false : !card.classList.contains('collapsed');
+  card.classList.toggle('collapsed', collapse);
+  _acctCollapsed[acct.account_name || ''] = collapse;
+  _syncSummaryChevrons();
+}
+function setAllAccountsCollapsed(collapse) {
+  (_portfolioAccounts || []).forEach((acct, ai) => {
+    const card = document.getElementById('acct-' + ai);
+    if (card) card.classList.toggle('collapsed', collapse);
+    _acctCollapsed[acct.account_name || ''] = collapse;
+  });
+  _syncSummaryChevrons();
+}
+function openAccountFromSummary(ai) {
+  toggleAccountCollapse(ai, true);
+  const card = document.getElementById('acct-' + ai);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    card.classList.add('acct-flash'); setTimeout(() => card.classList.remove('acct-flash'), 1400);
+  }
+}
+function _syncSummaryChevrons() {
+  document.querySelectorAll('#az-acct-summary tr[data-ai]').forEach(tr => {
+    const card = document.getElementById('acct-' + tr.dataset.ai);
+    tr.classList.toggle('open', !!card && !card.classList.contains('collapsed'));
+  });
+}
+function _acctAllocBuckets(holdings, cashAdded, hasMV) {
+  const b = { Equities: 0, 'Fixed Income': 0, Cash: 0, Annuities: 0, 'Structured Notes': 0, Alternatives: 0 };
+  (holdings || []).forEach(h => {
+    const mv = hasMV ? (parseFloat(h.market_value) || 0) : (parseFloat(h.allocation_pct) || 0);
+    const k = assetBucket(h);
+    if (k === 'Debit') return;
+    b[k in b ? k : 'Equities'] += mv;
+  });
+  if (cashAdded > 0) b.Cash += cashAdded;
+  return b;
+}
+function renderAccountSummary(overallScore) {
+  const el = document.getElementById('az-acct-summary');
+  if (!el) return;
+  const rows = _acctSummaryRows.filter(Boolean);
+  if (!rows.length) { el.innerHTML = ''; return; }
+  const total = rows.reduce((s, r) => s + Math.max(r.balance, 0), 0);
+  const money = n => n < 0 ? '(' + fmt$(Math.abs(n)) + ')' : fmt$(n);
+  const bar = alloc => {
+    const t = Object.values(alloc).reduce((s, v) => s + v, 0);
+    if (!t) return '<div class="as-bar"></div>';
+    return `<div class="as-bar">${Object.entries(alloc).filter(([, v]) => v > 0).map(([k, v]) =>
+      `<i style="width:${(v / t * 100).toFixed(2)}%;background:${ACCT_BUCKET_COLORS[k]}" title="${k} ${(v / t * 100).toFixed(1)}%"></i>`).join('')}</div>`;
+  };
+  const totAlloc = {};
+  rows.forEach(r => Object.entries(r.alloc).forEach(([k, v]) => { totAlloc[k] = (totAlloc[k] || 0) + v; }));
+  const legend = Object.keys(ACCT_BUCKET_COLORS).filter(k => (totAlloc[k] || 0) > 0)
+    .map(k => `<span><i style="background:${ACCT_BUCKET_COLORS[k]}"></i>${k}</span>`).join('');
+  el.innerHTML = `
+    <div class="as-card">
+      <div class="as-head">
+        <div class="as-title">Accounts Summary <span>${rows.length} account${rows.length === 1 ? '' : 's'}</span></div>
+        <div class="as-actions pb-no-export">
+          <button onclick="setAllAccountsCollapsed(false)">Expand all</button>
+          <button onclick="setAllAccountsCollapsed(true)">Collapse all</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto"><table class="as-table">
+        <thead><tr><th>Account</th><th>Positions</th><th>Allocation</th><th class="r">Balance</th><th class="r">% of total</th><th class="r">Risk score</th><th class="pb-no-export"></th></tr></thead>
+        <tbody>
+          ${rows.map(r => `<tr data-ai="${r.ai}" onclick="openAccountFromSummary(${r.ai})" title="Show holdings">
+            <td class="as-name">${r.name}</td>
+            <td>${r.positions}</td>
+            <td>${bar(r.alloc)}</td>
+            <td class="r as-num">${money(r.balance)}</td>
+            <td class="r">${total > 0 ? (Math.max(r.balance, 0) / total * 100).toFixed(1) + '%' : '—'}</td>
+            <td class="r"><span class="as-score" style="color:${riskColor(r.score)}">${r.score}${r.override ? '<sup title="Manually set">✎</sup>' : ''}</span><span class="as-level" style="color:${riskColor(r.score)}">${riskLevelLabel(r.score)}</span></td>
+            <td class="as-chev pb-no-export">▾</td>
+          </tr>`).join('')}
+        </tbody>
+        <tfoot><tr>
+          <td class="as-name">Total portfolio</td>
+          <td>${rows.reduce((s, r) => s + r.positions, 0)}</td>
+          <td>${bar(totAlloc)}</td>
+          <td class="r as-num">${money(total)}</td>
+          <td class="r">100%</td>
+          <td class="r"><span class="as-score" style="color:${riskColor(overallScore)}">${overallScore}</span><span class="as-level" style="color:${riskColor(overallScore)}">${riskLevelLabel(overallScore)}</span></td>
+          <td class="pb-no-export"></td>
+        </tr></tfoot>
+      </table></div>
+      <div class="as-legend">${legend}<em class="pb-no-export">Click an account to see its holdings</em></div>
+    </div>`;
+  _syncSummaryChevrons();
+}
+
 function renderAccountBlock(acct, ai) {
   const id = 'acct-' + ai;
   const holdingsHtml = (acct.holdings || []).map((h, hi) => renderHoldingRow(h, ai, hi)).join('');
@@ -1129,11 +1238,14 @@ function renderAccountBlock(acct, ai) {
     ? `<div id="${id}-alloc-strip" class="acct-alloc-strip" style="display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--border);background:#fafbfc">${allocChips}</div>`
     : `<div id="${id}-alloc-strip" class="acct-alloc-strip" style="display:none"></div>`;
   return `
-    <div class="holdings-card" id="${id}" style="margin-bottom:20px">
+    <div class="holdings-card${_isAcctCollapsed(acct) ? ' collapsed' : ''}" id="${id}" style="margin-bottom:20px">
       <div class="hc-head">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+        <button class="acct-collapse-btn pb-no-export" onclick="toggleAccountCollapse(${ai})" title="Show / hide holdings" aria-label="Show or hide holdings"><span>▾</span></button>
         <div>
           <div class="hc-title" id="${id}-title" onclick="startEditAccountTitle(${ai})" title="Click to rename account" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">${acct.account_name || 'Account ' + (ai+1)}<span style="font-size:.6rem;opacity:.3;font-weight:600">✎</span></div>
           <div class="hc-count" id="${id}-count">${(acct.holdings||[]).length} positions</div>
+        </div>
         </div>
         <div style="text-align:right;display:flex;gap:24px;align-items:flex-start">
           <div>
@@ -1438,6 +1550,7 @@ function recalcPortfolio() {
 
   let portfolioWeightedScore = 0, portfolioTotalValue = 0, portfolioScoreWeight = 0;
   let totalEq = 0, totalFi = 0, totalCash = 0, totalAlt = 0, totalAnnuity = 0, totalStructured = 0, totalIlliquid = 0;
+  _acctSummaryRows = [];
 
   _portfolioAccounts.forEach((acct, ai) => {
     const id       = 'acct-' + ai;
@@ -1519,6 +1632,9 @@ function recalcPortfolio() {
     }
     if (levelEl)   { levelEl.textContent = riskLevelLabel(displayScore); levelEl.style.color = riskColor(displayScore); }
     const displayBalance = acctTotalValue > 0 ? acctTotalValue : cashAdded;
+    _acctSummaryRows[ai] = { ai, name: acct.account_name || 'Account ' + (ai + 1), positions: (acct.holdings || []).length,
+      balance: displayBalance, score: displayScore, override: acct._manualScoreOverride !== undefined,
+      alloc: _acctAllocBuckets(holdings, cashAdded, hasMV) };
     if (balanceEl) { balanceEl.textContent = displayBalance !== 0 ? (displayBalance < 0 ? '(' + fmt$(Math.abs(displayBalance)) + ')' : fmt$(displayBalance)) : '—'; balanceEl.style.color = displayBalance < 0 ? 'var(--red)' : ''; }
     if (effectEl)  { effectEl.textContent = cashAdded > 0 ? '→ lowers account score' : cashAdded < 0 ? (acctDenom > 0 ? `⚠️ debit balance · ${leverage.toFixed(2)}× leverage raises account score` : '⚠️ debit exceeds holdings · fully leveraged') : ''; effectEl.style.color = cashAdded < 0 ? 'var(--red)' : 'var(--green)'; }
 
@@ -1549,6 +1665,7 @@ function recalcPortfolio() {
   const overallScore = portfolioScoreWeight > 0
     ? Math.min(99, Math.round(portfolioWeightedScore / portfolioScoreWeight))
     : 50;
+  try { renderAccountSummary(overallScore); } catch (e) { console.warn('Account summary:', e); }
   const riskCol = riskColor(overallScore);
 
   // ── Update overall banner ──

@@ -394,6 +394,13 @@ function downloadHtml(filename) {
 }
 
 function saveAsImage(viewId, btnId, filename, forceDownload) {
+  // Collapsed accounts are opened just for the export so every holding is included
+  const _collapsed = viewId === 'view-analyzer' ? [...document.querySelectorAll('#az-accounts-wrap .holdings-card.collapsed')] : [];
+  _collapsed.forEach(c => c.classList.remove('collapsed'));
+  try { return _saveAsImageInner(viewId, btnId, filename, forceDownload); }
+  finally { _collapsed.forEach(c => c.classList.add('collapsed')); }
+}
+function _saveAsImageInner(viewId, btnId, filename, forceDownload) {
   const btn = document.getElementById(btnId);
   if (btn) { btn.innerHTML = '⏳ Opening...'; btn.classList.add('saving'); }
 

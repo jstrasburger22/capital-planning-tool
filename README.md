@@ -1,4 +1,4 @@
-# Capital Planning Advisor Tools — build of Dec 7, 2026
+# Capital Planning Advisor Tools — build of Dec 9, 2026
 
 ## Deploy
 Upload/commit **all 21 files** to the site root (same folder), replacing what's there:
@@ -12,7 +12,19 @@ Upload/commit **all 21 files** to the site root (same folder), replacing what's 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 7, 2026 — Deep Dive analytics)
+## What's new in this update (Dec 9, 2026)
+**Accounts Summary (Portfolio Analyzer).** Right after the risk spectrum and asset allocation: one row
+per account — positions, allocation bar, balance, % of total, and the account's risk score and level —
+with a Total row (combined balance and overall score). Click a row to open that account and jump to it.
+Expand all / Collapse all buttons.
+**Collapsible accounts.** Each account card has a ▸/▾ button to hide or show its holdings. With two or
+more accounts they start collapsed (summary first); a single account starts open. Your choice per
+account is kept while you work. PDF/HTML exports always include every account's holdings.
+**Fixed: TRBUX scored 80.** T. Rowe Price Ultra Short-Term Bond was mistakenly listed with the stock
+funds; now 12, in line with other ultra-short bond funds (JPST, MINT 12).
+Files changed: 10-core-questionnaire.js, 20-portfolio-analyzer.js, 45-ticker-scores.js, main.css.
+
+## Earlier Dec 7 — Deep Dive analytics
 **Portfolio Analytics inside the Deep Dive.** Analyzer → Deep Dive Analysis now has an expandable
 "Portfolio Analytics" section with everything from the Proposal Builder view — expected return (eMoney
 growth rate + copy button), Sharpe, Sortino, beta, volatility, VaR, worst-case stress and recovery,
