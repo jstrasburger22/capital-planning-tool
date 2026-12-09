@@ -1104,3 +1104,11 @@ body{font-family:'Work Sans',sans-serif;}
 .holdings-card.collapsed .hc-head{border-bottom:0;margin-bottom:0}
 .holdings-card.collapsed .hc-head > div:last-child > div > div:first-child{margin-bottom:0!important}
 .holdings-card.acct-flash{box-shadow:0 0 0 3px rgba(205,165,97,.55);transition:box-shadow .3s}
+
+/* ── Analyzer export buttons (above the Deep Dive) ── */
+.az-export-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.az-exp-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:999px;border:1.5px solid #e8e4dc;background:#fff;color:#6b7e96;font-family:'Work Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s}
+.az-exp-btn:hover{border-color:var(--gold);color:var(--navy)}
+.az-exp-btn.pdf{border-color:#cda561;color:#b8893a}
+.az-exp-btn.pdf:hover{background:#cda561;color:#fff}
+.az-exp-btn.copy{border-color:var(--navy);color:var(--navy)}

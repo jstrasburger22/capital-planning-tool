@@ -998,21 +998,6 @@ function renderPortfolio(data) {
     <div id="az-risk-align"></div>
     <div id="az-review"></div>
 
-    <!-- ── SAVE BUTTONS (top of results) ── -->
-    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-      <button onclick="saveAsImage('view-analyzer','az-img-btn-top','portfolio-analysis')" id="az-img-btn-top"
-        style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:1.5px solid #cda561;background:transparent;color:#cda561;font-family:'Work Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s">
-        📄 Save as PDF
-      </button>
-      <button onclick="downloadHtml('portfolio-analysis')" id="az-html-btn"
-        style="display:flex;align-items:center;gap:6px;padding:9px 18px;border-radius:8px;border:1.5px solid #e8e4dc;background:transparent;color:#6b7e96;font-family:'Work Sans',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s">
-        💾 Save as HTML
-      </button>
-      <button class="btn-print" id="az-copy-btn-top" onclick="copyAnalyzerSummary()"
-        style="display:flex;align-items:center;gap:6px">
-        📋 Copy Summary
-      </button>
-    </div>
 
     <div class="spec-section">
       <div class="spec-title">Overall Risk Spectrum Position</div>
@@ -1030,6 +1015,13 @@ function renderPortfolio(data) {
     </div>
 
     <button class="add-account-btn" onclick="openAddAccountModal()">＋ Add Account to Portfolio</button>
+
+    <!-- ── SAVE / EXPORT (just above the Deep Dive) ── -->
+    <div class="az-export-row pb-no-export">
+      <button class="az-exp-btn pdf" id="az-img-btn-top" onclick="saveAsImage('view-analyzer','az-img-btn-top','portfolio-analysis')">📄 Save as PDF</button>
+      <button class="az-exp-btn html" id="az-html-btn" onclick="downloadHtml('portfolio-analysis')">💾 Save as HTML</button>
+      <button class="az-exp-btn copy" id="az-copy-btn-top" onclick="copyAnalyzerSummary('az-copy-btn-top')">📋 Copy Summary</button>
+    </div>
 
     <!-- ══ DEEP DIVE ANALYSIS ══ -->
     <button class="dd-toggle-btn" id="dd-toggle-btn" onclick="toggleDeepDive()">

@@ -22,6 +22,9 @@ more accounts they start collapsed (summary first); a single account starts open
 account is kept while you work. PDF/HTML exports always include every account's holdings.
 **Fixed: TRBUX scored 80.** T. Rowe Price Ultra Short-Term Bond was mistakenly listed with the stock
 funds; now 12, in line with other ultra-short bond funds (JPST, MINT 12).
+**Save as PDF / Save as HTML / Copy Summary moved** from the top of the Analyzer to just above the
+Deep Dive Analysis. Buttons now keep their own labels after use (Save as HTML used to turn into
+"Save as PDF"), and Copy Summary includes an account-by-account section.
 Files changed: 10-core-questionnaire.js, 20-portfolio-analyzer.js, 45-ticker-scores.js, main.css.
 
 ## Earlier Dec 7 — Deep Dive analytics

@@ -402,6 +402,7 @@ function saveAsImage(viewId, btnId, filename, forceDownload) {
 }
 function _saveAsImageInner(viewId, btnId, filename, forceDownload) {
   const btn = document.getElementById(btnId);
+  const _origLabel = btn ? btn.innerHTML : '';
   if (btn) { btn.innerHTML = '⏳ Opening...'; btn.classList.add('saving'); }
 
   // Build a fully self-contained HTML page with all colors hardcoded (no CSS vars)
@@ -673,11 +674,11 @@ ${exportBody}
       if (btn) { btn.innerHTML = '✓ Downloaded — open in browser then Ctrl+P'; btn.style.background = '#1d7a50'; btn.style.color = '#fff'; btn.style.borderColor = '#1d7a50'; }
     }
   } catch(e) {
-    if (btn) { btn.innerHTML = '📄 Save as PDF'; }
+    if (btn) { btn.innerHTML = _origLabel || '📄 Save as PDF'; btn.classList.remove('saving'); }
     alert('Please allow popups for this page and try again.');
   }
   setTimeout(() => {
-    if (btn) { btn.innerHTML = '📄 Save as PDF'; btn.style.background = btn.style.color = btn.style.borderColor = ''; btn.classList.remove('saving'); }
+    if (btn) { btn.innerHTML = _origLabel || '📄 Save as PDF'; btn.style.background = btn.style.color = btn.style.borderColor = ''; btn.classList.remove('saving'); }
   }, 5000);
 }
 
@@ -697,13 +698,20 @@ function copyQuizSummary() {
   doCopy(summary, 'quiz-copy-btn');
 }
 
-function copyAnalyzerSummary() {
+function copyAnalyzerSummary(btnId) {
   const date = new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   let summary = 'PORTFOLIO RISK ANALYSIS\nCapital Planning Wealth Management · LPL Financial · Member FINRA/SIPC\nDate: ' + date + '\n';
   summary += '─────────────────────────────────────────────────\n\n';
   const score = document.getElementById('az-score');
   const level = document.getElementById('az-level');
   if (score) summary += 'OVERALL RISK SCORE: ' + score.textContent + (level ? ' — ' + level.textContent : '') + '\n\n';
+  // Accounts summary (one line per account + total)
+  if (typeof _acctSummaryRows !== 'undefined' && _acctSummaryRows.filter(Boolean).length > 1) {
+    const rs = _acctSummaryRows.filter(Boolean), tot = rs.reduce((s, r) => s + Math.max(r.balance, 0), 0);
+    summary += 'ACCOUNTS\n' + '─'.repeat(80) + '\n';
+    rs.forEach(r => { summary += padCol(r.name.substring(0, 40), 42) + padCol(fmt$(r.balance), 16) + 'Risk ' + r.score + ' — ' + riskLevelLabel(r.score) + '\n'; });
+    summary += padCol('Total portfolio', 42) + padCol(fmt$(tot), 16) + 'Risk ' + (score ? score.textContent.trim() : '') + '\n\n';
+  }
   const rows = document.querySelectorAll('.htable tbody tr');
   if (rows.length) {
     summary += 'HOLDINGS BREAKDOWN\n' + '─'.repeat(80) + '\n';
@@ -714,16 +722,17 @@ function copyAnalyzerSummary() {
     });
   }
   summary += '\n─────────────────────────────────────────────────\nDisclosure: Analysis is generated using automated tools for advisor discussion only. Not investment advice.\n';
-  doCopy(summary, 'az-copy-btn');
+  doCopy(summary, btnId || 'az-copy-btn');
 }
 
 function padCol(str, w) { return (str + ' '.repeat(w)).substring(0, w); }
 
 function doCopy(text, btnId) {
   const btn = document.getElementById(btnId);
+  const orig = btn ? btn.innerHTML : '';
   const done = () => {
     if (btn) { btn.innerHTML = '✓ Copied!'; btn.style.background='#1d7a50'; btn.style.color='#fff'; btn.style.borderColor='#1d7a50'; }
-    setTimeout(() => { if (btn) { btn.innerHTML='📋 Copy Full Summary'; btn.style.background=btn.style.color=btn.style.borderColor=''; } }, 2500);
+    setTimeout(() => { if (btn) { btn.innerHTML = orig || '📋 Copy Full Summary'; btn.style.background=btn.style.color=btn.style.borderColor=''; } }, 2500);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
