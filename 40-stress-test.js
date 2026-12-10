@@ -762,6 +762,18 @@ function injectRAStyles() {
     .st-ra-title{font-family:'Lora',serif;font-size:1.15rem;font-weight:700;color:var(--navy,#1b2b3a);display:flex;align-items:center;gap:9px}
     .st-ra-badge{font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:7px 15px;border-radius:30px}
     .st-ra-cards{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:14px}
+    .st-ra-mini{display:flex;justify-content:flex-end;margin:-6px 0 10px}
+    .st-ra-link{border:0;background:none;padding:4px 2px;font-family:'Work Sans',sans-serif;font-size:.7rem;font-weight:600;color:#9aa8b8;cursor:pointer}
+    .st-ra-link:hover{color:#b8893a;text-decoration:underline}
+    .st-ra-cards.one{grid-template-columns:minmax(200px,260px) 1fr}
+    @media(max-width:720px){.st-ra-cards.one{grid-template-columns:1fr}}
+    .st-ra-add{display:flex;align-items:center;gap:14px;text-align:left;border:1.5px dashed #c9d3df;background:#fbfcfd;border-radius:12px;padding:16px 20px;cursor:pointer;font-family:'Work Sans',sans-serif;color:var(--navy,#1b2b3a);transition:border-color .15s,background .15s}
+    .st-ra-add:hover{border-color:#cda561;background:#fffaf0}
+    .st-ra-add strong{display:block;font-size:.88rem}
+    .st-ra-add em{display:block;font-style:normal;font-size:.72rem;color:#8494a8;margin-top:2px}
+    .st-ra-add-plus{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#1b2b3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+    .st-ra-remove{margin-top:8px;border:0;background:none;color:#8494a8;font-size:.64rem;font-weight:700;cursor:pointer;font-family:'Work Sans',sans-serif}
+    .st-ra-remove:hover{color:#c0392b}
     @media(max-width:720px){.st-ra-cards{grid-template-columns:1fr 1fr}.st-ra-narr{grid-column:1/-1}}
     .st-ra-card{background:#f8fafc;border:1px solid #eef2f7;border-radius:12px;padding:16px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
     .st-ra-lbl{font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#8494a8;margin-bottom:6px}
@@ -784,13 +796,36 @@ function injectRAStyles() {
   document.head.appendChild(s);
 }
 
+// Tolerance comparison is optional: hidden until the advisor adds it (or a questionnaire/profile supplies it)
+let _raTolShown = false;
+let _raDismissedQuiz = null;
+function _raRerender() {
+  const azRA = document.getElementById('az-risk-align');
+  if (azRA) { azRA.innerHTML = buildRiskAlignmentSection(); updateRiskAlignment(); }
+}
+function raShowTolerance() {
+  _raTolShown = true; _raRerender();
+  const el = document.getElementById('st-ra-tol'); if (el) el.focus();
+}
+function raHideTolerance() {
+  _raTolShown = false; _stToleranceScore = '';
+  _raDismissedQuiz = window._lastQuizResult || null;     // don't refill from the same questionnaire
+  if (typeof _clientTolerance !== 'undefined' && _clientTolerance) { _clientTolerance = null; if (typeof cpAutoSaveTolerance === 'function') cpAutoSaveTolerance(); }
+  _raRerender();
+}
+
 function buildRiskAlignmentSection() {
   injectRAStyles();
   const port = getPortfolioRiskScore();
   _stRAData = { port };
   if (port == null) { _stRAData = null; return ''; }
   let fromQuiz = false;
-  if (_stToleranceScore === '' && window._lastQuizResult) { _stToleranceScore = String(window._lastQuizResult.score); fromQuiz = true; }
+  if (_stToleranceScore === '' && window._lastQuizResult && window._lastQuizResult !== _raDismissedQuiz) { _stToleranceScore = String(window._lastQuizResult.score); fromQuiz = true; }
+  const showTol = _raTolShown || _stToleranceScore !== '';
+  if (!showTol) {
+    // Hidden by default: just a small link (the portfolio score already shows in the banner above)
+    return `<div class="st-ra-mini pb-no-export"><button class="st-ra-link" onclick="raShowTolerance()">＋ Add client's risk tolerance</button></div>`;
+  }
   const q = window._lastQuizResult;
   const tolSub = (q && String(q.score) === String(_stToleranceScore))
     ? `from questionnaire${q.who ? ' · ' + q.who : ''} · ${q.date}`
@@ -812,6 +847,7 @@ function buildRiskAlignmentSection() {
           <div class="st-ra-lbl">Client Risk Tolerance</div>
           <input id="st-ra-tol" class="st-ra-input" type="number" min="1" max="99" step="1" placeholder="—"${tolVal} oninput="updateRiskAlignment()">
           <div class="st-ra-sub">${tolSub}</div>
+          <button class="st-ra-remove pb-no-export" onclick="raHideTolerance()" title="Hide the tolerance comparison">✕ Remove tolerance</button>
         </div>
         <div class="st-ra-card st-ra-narr" id="st-ra-narr">Enter the client's risk tolerance score (from the questionnaire) to compare it against what their portfolio is actually taking on.</div>
       </div>
@@ -1307,7 +1343,7 @@ function copyEmailText(btn) {
 
 function resetAnalyzer() {
   uploadedFile = null; uploadedFileData = null;
-  _ddOpen = false; _ddExcluded = new Set(); _ddNarrativeGenerated = false;
+  _ddOpen = false; _ddExcluded = new Set(); _ddNarrativeGenerated = false; _raTolShown = false; _raDismissedQuiz = null;
   document.getElementById('ua-file-name').textContent = '';
   document.getElementById('file-input').value = '';
   document.getElementById('btn-analyze').disabled = true;

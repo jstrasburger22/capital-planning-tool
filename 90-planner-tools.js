@@ -194,8 +194,6 @@ function _plNotesText() {
     if (s.savings > 0) L.push(`Fund cost review: weighted expense ratio ${s.cur.toFixed(2)}% → ${s.sug.toFixed(2)}%, est. ${_pl$(s.savings)}/yr savings (ratios to verify).`);
   }
   if (typeof _mcLast !== 'undefined' && _mcLast) L.push(_mcLast);
-  const bf = _plBestFit(!isNaN(tol) ? tol : null);
-  if (bf.length) L.push('Closest firm models to tolerance: ' + bf.map(m => `${m.label} (${m.score})`).join(', ') + '.');
   L.push('Next steps: ');
   return L.join('\n');
 }
@@ -267,11 +265,7 @@ function _plRenderBestFit() {
       <div><strong>${_plEsc(m.label)}</strong><div class="pl-sub">${m.score === tol ? 'exact match' : (m.score > tol ? '+' : '') + (m.score - tol) + ' pts'}${m.er != null ? ' · ' + m.er + '% exp.' : ''}${m.yld != null ? ' · ' + m.yld + '% yield' : ''}</div></div></div>`).join('')}</div>
     <div class="pl-note">Starting points from the firm's model library by published score — open the Proposal Builder to compare. Fit also depends on goals, time horizon and taxes.</div></div>`;
 }
-(function () {
-  if (typeof updateRiskAlignment !== 'function') return;
-  const _prev = updateRiskAlignment;
-  updateRiskAlignment = function () { _prev.apply(this, arguments); try { _plRenderBestFit(); } catch (e) { console.warn('Best fit:', e); } };
-})();
+// (Closest-firm-model suggestions under Risk Alignment were removed at the firm's request — Dec 2026.)
 
 // Planner panel refreshes whenever the analyzer recalculates
 (function () {

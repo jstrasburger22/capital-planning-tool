@@ -1,4 +1,4 @@
-# Capital Planning Advisor Tools — build of Dec 9, 2026
+# Capital Planning Advisor Tools — build of Dec 10, 2026
 
 ## Deploy
 Upload/commit **all 21 files** to the site root (same folder), replacing what's there:
@@ -12,7 +12,19 @@ Upload/commit **all 21 files** to the site root (same folder), replacing what's 
 New in this update: 74-market-assumptions.js, 75-monte-carlo.js, 88-fund-ideas-data.js, 89-fund-ideas.js.
 Your Cloudflare Worker / `/api/proxy` setup does not change.
 
-## What's new in this update (Dec 9, 2026)
+## What's new in this update (Dec 10, 2026)
+**Account order.** Accounts are sorted by owner name (the part before " - "), A→Z, then by risk score
+lowest→highest — in the Accounts Summary and the account cards. Added accounts slot into place, and the
+Deep Dive account on/off settings stay with the right accounts.
+**Client risk tolerance is optional and hidden by default.** With no tolerance, only a small
+"＋ Add client's risk tolerance" link shows under the score banner (the portfolio score is in the banner).
+Click it to open the Risk Alignment comparison; "✕ Remove tolerance" hides it again (and clears it from a
+saved client profile). A questionnaire score still fills in automatically. Never shown in exports.
+**Suggested firm models removed** from Risk Alignment and from Meeting Notes.
+Files changed: 20-portfolio-analyzer.js, 30-accounts-deepdive.js, 40-stress-test.js,
+90-planner-tools.js.
+
+## Update of Dec 9, 2026
 **Accounts Summary (Portfolio Analyzer).** Right after the risk spectrum and asset allocation: one row
 per account — positions, allocation bar, balance, % of total, and the account's risk score and level —
 with a Total row (combined balance and overall score). Click a row to open that account and jump to it.
@@ -105,8 +117,7 @@ All of these are advisor-only and never included in client PDF/HTML exports.
   flags, gains, harvest ideas, fund-cost savings, Monte Carlo, closest firm models) with a
   "Copy for Redtail" button.
 
-**Closest firm models (Risk Alignment)** — once a tolerance is entered, the three firm model sleeves
-closest by published score, with expense ratio and yield.
+**Closest firm models (Risk Alignment)** — removed Dec 10, 2026.
 
 **🔁 Rebalance Trade List (Proposal Builder)** — every sell and buy (in dollars, same total) to go from
 current to proposed, turnover %, Copy trades and Download CSV.

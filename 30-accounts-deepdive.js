@@ -190,13 +190,14 @@ function confirmAddAccount() {
   const newAcct = { account_name: acctName, holdings, cash_added: cashAdded };
   _portfolioAccounts.push(newAcct);
 
-  // Render the new account card and append to DOM
-  const ai = _portfolioAccounts.length - 1;
-  const wrap = document.getElementById('az-accounts-wrap');
-  if (wrap) {
-    const div = document.createElement('div');
-    div.innerHTML = renderAccountBlock(newAcct, ai);
-    wrap.appendChild(div.firstElementChild);
+  // Re-sort (owner A→Z, then risk score) and redraw the account cards
+  if (typeof sortPortfolioAccounts === 'function') sortPortfolioAccounts();
+  if (typeof _acctCollapsed !== 'undefined') _acctCollapsed[acctName] = false;   // show the account just added
+  if (typeof rerenderAccounts === 'function') rerenderAccounts();
+  else {
+    const ai = _portfolioAccounts.length - 1;
+    const wrap = document.getElementById('az-accounts-wrap');
+    if (wrap) { const div = document.createElement('div'); div.innerHTML = renderAccountBlock(newAcct, ai); wrap.appendChild(div.firstElementChild); }
   }
 
   // Update global scores + allocation

@@ -970,6 +970,7 @@ function renderPortfolio(data) {
   _scoreCheckOpen = null;
 
   _portfolioAccounts = accounts;
+  sortPortfolioAccounts();
 
   document.getElementById('analyzing-state').style.display = 'none';
   const resultsEl = document.getElementById('az-results');
@@ -1112,6 +1113,41 @@ function buildAccountAllocHTML(holdings, cashAdded) {
   return chips.map(c =>
     `<span style="font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:20px;background:${c.bg};color:${c.color};white-space:nowrap">${c.label} <span style="opacity:.8">${pct(c.val)}%</span></span>`
   ).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// ACCOUNT ORDER — by owner name (the part before " - "), A→Z, then risk score low→high
+// ══════════════════════════════════════════════════════════════════════
+function _acctOwnerKey(a) {
+  const n = (a.account_name || '').trim();
+  const parts = n.split(/\s+[-–—]\s+/);
+  return (parts.length > 1 ? parts[0] : n).toLowerCase();
+}
+function _acctScoreForSort(a) {
+  if (a._manualScoreOverride !== undefined) return a._manualScoreOverride;
+  let w = 0, s = 0;
+  (a.holdings || []).forEach(h => {
+    if (h._excluded || /debit/i.test(h.type || '')) return;
+    const v = parseFloat(h.market_value) || parseFloat(h.allocation_pct) || 0;
+    w += v; s += v * (parseFloat(h.risk_score) || 50);
+  });
+  return w ? s / w : 50;
+}
+function sortPortfolioAccounts() {
+  const before = _portfolioAccounts.slice();
+  _portfolioAccounts.sort((a, b) =>
+    _acctOwnerKey(a).localeCompare(_acctOwnerKey(b), undefined, { numeric: true, sensitivity: 'base' }) ||
+    _acctScoreForSort(a) - _acctScoreForSort(b) ||
+    (a.account_name || '').localeCompare(b.account_name || '', undefined, { numeric: true }));
+  const moved = before.some((a, i) => _portfolioAccounts[i] !== a);
+  if (moved) {
+    // carry per-account settings that are stored by position
+    if (typeof _ddExcluded !== 'undefined' && _ddExcluded.size) {
+      const ex = new Set(); _ddExcluded.forEach(i => { const ni = _portfolioAccounts.indexOf(before[i]); if (ni >= 0) ex.add(ni); }); _ddExcluded = ex;
+    }
+    if (typeof _sortState !== 'undefined') _sortState = {};
+  }
+  return moved;
 }
 
 // ══════════════════════════════════════════════════════════════════════
